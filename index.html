@@ -14,14 +14,9 @@
         --ink: #1b1e1c;
         --muted: #5d6660;
         --line: #dde1dc;
-        --field: #ffffff;
         --accent: #c93a22;
         --accent-ink: #ffffff;
         --accent-soft: #fbeeea;
-        --ok: #1e7a46;
-        --ok-soft: #e7f4ec;
-        --err: #b3261e;
-        --err-soft: #fdecea;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -30,184 +25,73 @@
           --ink: #eef1ee;
           --muted: #a7b0aa;
           --line: #333a37;
-          --field: #171b1a;
           --accent: #e4573d;
           --accent-ink: #ffffff;
           --accent-soft: #33211d;
-          --ok: #5cc98a;
-          --ok-soft: #1c2b22;
-          --err: #f08a82;
-          --err-soft: #33201e;
         }
       }
       * { box-sizing: border-box; }
-      html { -webkit-text-size-adjust: 100%; }
       body {
         margin: 0;
         background: var(--bg);
         color: var(--ink);
         font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
         line-height: 1.6;
-        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      main {
-        max-width: 600px;
-        margin: 0 auto;
-        padding: 40px 20px 56px;
-      }
-      .rule {
-        width: 44px;
-        height: 4px;
-        background: var(--accent);
-        margin-bottom: 22px;
-      }
+      main { max-width: 600px; margin: 0 auto; padding: 40px 20px 56px; }
+      .rule { width: 44px; height: 4px; background: var(--accent); margin-bottom: 22px; }
       h1 {
         font-family: "Songti SC", "STSong", "SimSun", serif;
         font-size: clamp(28px, 7vw, 38px);
         line-height: 1.3;
         margin: 0 0 12px;
-        letter-spacing: 0.01em;
       }
-      .intro {
-        margin: 0 0 30px;
-        color: var(--muted);
-        font-size: 16px;
-      }
-      form, .done {
+      .intro { margin: 0 0 24px; color: var(--muted); font-size: 16px; }
+      .card {
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 14px;
         padding: 26px 22px 24px;
+        margin-bottom: 20px;
       }
-      .field { margin-bottom: 24px; }
-      label {
-        display: block;
-        font-size: 16px;
-        font-weight: 600;
-        margin-bottom: 8px;
-      }
-      .req {
-        color: var(--accent);
-        font-weight: 600;
-        font-size: 14px;
-        margin-left: 6px;
-      }
-      .opt {
-        color: var(--muted);
-        font-weight: 400;
-        font-size: 14px;
-        margin-left: 6px;
-      }
-      .hint {
-        margin: 6px 0 0;
-        color: var(--muted);
-        font-size: 14px;
-      }
-      select, input[type="text"], textarea {
-        width: 100%;
-        min-height: 52px;
-        padding: 12px 14px;
-        font: inherit;
-        font-size: 16px;
-        color: var(--ink);
-        background: var(--field);
-        border: 1px solid var(--line);
+      .card h2 { font-size: 18px; margin: 0 0 12px; }
+      .card p { margin: 0 0 10px; font-size: 15px; }
+      .card p:last-child { margin-bottom: 0; }
+      .sample {
+        background: var(--accent-soft);
         border-radius: 10px;
-        appearance: none;
-        -webkit-appearance: none;
+        padding: 14px 16px;
+        font-size: 15px;
+        margin: 14px 0 0;
       }
-      select {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 14px center;
-        padding-right: 40px;
-      }
-      textarea {
-        min-height: 104px;
-        resize: vertical;
-      }
-      select:focus, input[type="text"]:focus, textarea:focus {
-        outline: 2px solid var(--accent);
-        outline-offset: 1px;
-        border-color: var(--accent);
-      }
-      .invalid { border-color: var(--err) !important; }
-      .field-error {
-        display: none;
-        margin: 6px 0 0;
-        color: var(--err);
-        font-size: 14px;
-      }
-      .field-error.show { display: block; }
-      #other-wrap { display: none; margin-top: 10px; }
-      #other-wrap.show { display: block; }
-      .honey {
-        position: absolute;
-        left: -9999px;
-        width: 1px;
-        height: 1px;
-        opacity: 0;
-      }
-      button[type="submit"], .again {
+      .sample div { margin: 2px 0; }
+      .go {
+        display: block;
         width: 100%;
         min-height: 54px;
-        padding: 13px 20px;
-        font: inherit;
+        line-height: 54px;
+        text-align: center;
+        text-decoration: none;
         font-size: 17px;
         font-weight: 700;
         letter-spacing: 0.04em;
         color: var(--accent-ink);
         background: var(--accent);
-        border: none;
         border-radius: 10px;
-        cursor: pointer;
       }
-      button[type="submit"]:active, .again:active { opacity: 0.88; }
-      button[type="submit"]:disabled { opacity: 0.55; cursor: wait; }
-      .privacy {
-        margin: 14px 0 0;
-        text-align: center;
-        color: var(--muted);
-        font-size: 13px;
+      .go:active { opacity: 0.88; }
+      .note { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+      iframe {
+        width: 100%;
+        height: 560px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--panel);
       }
-      .banner {
-        display: none;
-        border-radius: 10px;
-        padding: 13px 15px;
-        margin-bottom: 20px;
-        font-size: 15px;
-      }
-      .banner.show { display: block; }
-      .banner.error { background: var(--err-soft); color: var(--err); }
-      .done { display: none; text-align: center; padding: 40px 24px 30px; }
-      .done.show { display: block; }
-      .done .mark {
-        width: 58px;
-        height: 58px;
-        margin: 0 auto 18px;
-        border-radius: 50%;
-        background: var(--ok-soft);
-        color: var(--ok);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .done h2 {
-        font-family: "Songti SC", "STSong", "SimSun", serif;
-        font-size: 26px;
-        margin: 0 0 10px;
-      }
-      .done p { margin: 0 0 26px; color: var(--muted); font-size: 16px; }
-      .again {
-        width: auto;
-        min-width: 180px;
-        background: transparent;
-        color: var(--accent);
-        border: 1px solid var(--accent);
-      }
+      .fallback { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
       @media (max-width: 480px) {
         main { padding: 28px 16px 48px; }
-        form, .done { padding: 22px 18px 20px; }
+        .card { padding: 22px 18px 20px; }
       }
     </style>
   </head>
@@ -215,165 +99,27 @@
     <main>
       <div class="rule" aria-hidden="true"></div>
       <h1>想了解AI获客，留个联系方式</h1>
-      <p class="intro">花半分钟填两个问题，让我们知道你做哪一行、最缺什么样的客户。联系方式自愿留，留了方便我们联系你。</p>
+      <p class="intro">花半分钟留三行字，让我们知道你做哪一行、最缺什么样的客户。联系方式自愿留，留了方便我们联系你。</p>
 
-      <form id="form" novalidate>
-        <div class="banner error" id="banner" role="alert"></div>
-
-        <div class="field">
-          <label for="industry">你所在的行业<span class="req">必填</span></label>
-          <select id="industry" name="行业">
-            <option value="">请选择行业</option>
-            <option value="餐饮">餐饮</option>
-            <option value="零售">零售</option>
-            <option value="美容美发">美容美发</option>
-            <option value="健身运动">健身运动</option>
-            <option value="教育培训">教育培训</option>
-            <option value="装修家居">装修家居</option>
-            <option value="汽车服务">汽车服务</option>
-            <option value="医疗健康">医疗健康</option>
-            <option value="旅游">旅游</option>
-            <option value="房产">房产</option>
-            <option value="电商">电商</option>
-            <option value="本地生活服务">本地生活服务</option>
-            <option value="其他行业">其他行业</option>
-          </select>
-          <div id="other-wrap">
-            <input type="text" id="industry-other" placeholder="写一下你的行业" autocomplete="off" />
-          </div>
-          <p class="field-error" id="industry-error">请先选择你所在的行业。</p>
+      <section class="card">
+        <h2>三行这样写</h2>
+        <p>点下面的按钮，在打开的留言框里按这个格式写三行就行：</p>
+        <div class="sample">
+          <div>行业：餐饮</div>
+          <div>最缺的客户：附近想来吃饭的年轻人</div>
+          <div>联系方式：微信号（自愿留，不留也没关系）</div>
         </div>
+      </section>
 
-        <div class="field">
-          <label for="need">你最缺的客户<span class="req">必填</span></label>
-          <textarea id="need" name="最缺的客户" placeholder="比如：附近想装修的业主、想给孩子报名的家长、到店消费的年轻人……"></textarea>
-          <p class="hint">简单说一句就行，越具体越好。</p>
-          <p class="field-error" id="need-error">请写一下你最缺什么样的客户。</p>
-        </div>
+      <a class="go" href="https://toolsy.my/feedback/cmxdnzgjt00ecsa018tscnkdl" target="_blank" rel="noopener">去留言</a>
+      <p class="note">留言只用来了解你的需求，不会公开展示。</p>
 
-        <div class="field">
-          <label for="contact">联系方式<span class="opt">选填，自愿留</span></label>
-          <input type="text" id="contact" name="联系方式" placeholder="微信号或手机号都可以" autocomplete="off" />
-          <p class="hint">自愿留，不留也没关系；留了我们会尽快联系你。</p>
-        </div>
-
-        <input class="honey" type="text" name="_honey" id="honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
-        <button type="submit" id="submit">提交留言</button>
-        <p class="privacy">留言只用来了解你的需求，不会公开展示。</p>
-      </form>
-
-      <section class="done" id="done" aria-live="polite">
-        <div class="mark" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </div>
-        <h2>谢谢你的留言</h2>
-        <p id="done-text">已经收到你的留言了。留了联系方式的话，我们会尽快联系你。</p>
-        <button type="button" class="again" id="again">再填一份</button>
+      <section class="card">
+        <h2>也可以直接在这里写</h2>
+        <p>下面就是留言框，写完点里面的提交就行。</p>
+        <iframe src="https://toolsy.my/feedback/cmxdnzgjt00ecsa018tscnkdl" title="留言框" loading="lazy"></iframe>
+        <p class="fallback">如果下面打不开，点上面红色的“去留言”按钮，打开的页面里写也一样。</p>
       </section>
     </main>
-
-    <script>
-      (function () {
-        var form = document.getElementById('form');
-        var industry = document.getElementById('industry');
-        var otherWrap = document.getElementById('other-wrap');
-        var industryOther = document.getElementById('industry-other');
-        var need = document.getElementById('need');
-        var contact = document.getElementById('contact');
-        var honey = document.getElementById('honey');
-        var submit = document.getElementById('submit');
-        var banner = document.getElementById('banner');
-        var done = document.getElementById('done');
-        var doneText = document.getElementById('done-text');
-        var again = document.getElementById('again');
-        var industryError = document.getElementById('industry-error');
-        var needError = document.getElementById('need-error');
-
-        industry.addEventListener('change', function () {
-          otherWrap.classList.toggle('show', industry.value === '其他行业');
-          clearError(industry, industryError);
-        });
-        need.addEventListener('input', function () { clearError(need, needError); });
-
-        function clearError(el, errEl) {
-          el.classList.remove('invalid');
-          errEl.classList.remove('show');
-        }
-        function showError(el, errEl) {
-          el.classList.add('invalid');
-          errEl.classList.add('show');
-        }
-
-        function showDone() {
-          form.style.display = 'none';
-          doneText.textContent = contact.value.trim()
-            ? '已经收到你的留言了，我们会尽快按你留的联系方式联系你。'
-            : '已经收到你的留言了。谢谢你告诉我们你的需求。';
-          done.classList.add('show');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        again.addEventListener('click', function () {
-          form.reset();
-          otherWrap.classList.remove('show');
-          banner.classList.remove('show');
-          done.classList.remove('show');
-          form.style.display = '';
-          submit.disabled = false;
-          submit.textContent = '提交留言';
-        });
-
-        form.addEventListener('submit', function (event) {
-          event.preventDefault();
-          banner.classList.remove('show');
-
-          var valid = true;
-          if (!industry.value) { showError(industry, industryError); valid = false; }
-          if (!need.value.trim()) { showError(need, needError); valid = false; }
-          if (!valid) {
-            var firstBad = form.querySelector('.invalid');
-            if (firstBad) firstBad.focus();
-            return;
-          }
-
-          if (honey.value) { showDone(); return; }
-
-          var industryValue = industry.value;
-          if (industryValue === '其他行业' && industryOther.value.trim()) {
-            industryValue = '其他行业：' + industryOther.value.trim();
-          }
-
-          var data = new FormData();
-          data.append('行业', industryValue);
-          data.append('最缺的客户', need.value.trim());
-          data.append('联系方式', contact.value.trim() || '未留');
-          data.append('_subject', '新获客留言');
-          data.append('_template', 'table');
-          data.append('_captcha', 'false');
-          data.append('_honey', '');
-
-          submit.disabled = true;
-          submit.textContent = '正在提交…';
-
-          fetch('https://formsubmit.co/3757665864@qq.com', {
-            method: 'POST',
-            headers: { 'Accept': 'application/json' },
-            body: data
-          }).then(function (res) {
-            if (!res.ok) throw new Error('提交失败');
-            return res.text();
-          }).then(function () {
-            showDone();
-          }).catch(function () {
-            banner.textContent = '提交没成功，可能是网络不太好。请检查网络后，再点一次提交。';
-            banner.classList.add('show');
-            submit.disabled = false;
-            submit.textContent = '重新提交';
-            banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          });
-        });
-      })();
-    </script>
   </body>
 </html>
