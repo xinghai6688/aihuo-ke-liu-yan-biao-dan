@@ -1,0 +1,3804 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>小鱼的圣诞树</title>
+    <style>
+      :root {
+        --gold: #f5c86b;
+        --gold-soft: rgba(245, 200, 107, 0.55);
+        --red: #e2483d;
+        --ink: #fff8ec;
+        --ink-dim: rgba(255, 244, 224, 0.72);
+        --panel: rgba(16, 14, 26, 0.55);
+        --panel-line: rgba(245, 200, 107, 0.28);
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; height: 100dvh; }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #05070f;
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+        overscroll-behavior: none;
+      }
+      #gl {
+        position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh;
+        display: block; touch-action: none;
+      }
+      /* ---------- top blessings ---------- */
+      .top {
+        position: fixed; left: 0; right: 0; top: 0;
+        padding: max(12px, env(safe-area-inset-top)) 20px 0;
+        text-align: center; pointer-events: none; z-index: 6;
+      }
+      .countdown {
+        display: inline-block;
+        font-size: 12px; letter-spacing: 0.22em;
+        color: var(--gold);
+        border: 1px solid var(--panel-line);
+        background: var(--panel);
+        padding: 6px 14px; border-radius: 999px;
+        backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      }
+      h1 {
+        margin: 9px 0 0;
+        font-family: "Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif;
+        font-size: clamp(29px, 8.4vw, 42px);
+        font-weight: 700; letter-spacing: 0.06em;
+        color: #fff6e0;
+        text-shadow: 0 0 18px rgba(245, 200, 107, 0.45), 0 2px 14px rgba(0,0,0,0.55);
+      }
+      .bless-main {
+        margin: 7px auto 0; max-width: 30em;
+        font-size: clamp(14px, 4vw, 17px); line-height: 1.6;
+        color: var(--ink);
+        text-shadow: 0 1px 10px rgba(0,0,0,0.7);
+      }
+      .bless-rotate {
+        margin: 6px auto 0; height: 1.6em;
+        display: inline-block;
+        padding: 3px 14px; border-radius: 999px;
+        background: rgba(4, 4, 12, 0.66);
+        backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+        font-size: clamp(12.5px, 3.6vw, 14.5px);
+        color: var(--gold);
+        text-shadow: 0 1px 8px rgba(0,0,0,0.7);
+        transition: opacity 0.7s ease;
+      }
+      /* ---------- photo orbit layer ---------- */
+      #orbit { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+      .photo {
+        position: absolute; left: 0; top: 0;
+        width: 106px; aspect-ratio: 0.8;
+        background: #fdfaf3;
+        padding: 7px 7px 22px;
+        border-radius: 4px;
+        box-shadow: 0 10px 34px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.25);
+        pointer-events: auto; cursor: pointer;
+        will-change: transform, opacity;
+      }
+      .photo img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 2px; pointer-events: none; }
+      .photo .cap {
+        position: absolute; left: 0; right: 0; bottom: 3px;
+        text-align: center; font-size: 10.5px; color: #8a6d3b; letter-spacing: 0.14em;
+        pointer-events: none;
+      }
+      /* ---------- empty-state frame ---------- */
+      #frame {
+        position: fixed; left: 50%; top: 55%; z-index: 5;
+        transform: translate(-50%, -50%);
+        width: min(34vw, 146px); aspect-ratio: 0.8;
+        border: 2px dashed var(--gold-soft);
+        border-radius: 10px;
+        background: rgba(14, 11, 24, 0.58);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+        color: var(--ink); cursor: pointer; text-align: center;
+        padding: 14px;
+        animation: framePulse 2.6s ease-in-out infinite;
+      }
+      #frame svg { width: 30px; height: 30px; stroke: var(--gold); }
+      #frame .ft { font-size: 12.5px; white-space: nowrap; letter-spacing: 0.08em; line-height: 1.5; }
+      #frame .fs { font-size: 10px; white-space: nowrap; color: var(--ink-dim); letter-spacing: 0.06em; }
+      @keyframes framePulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(245,200,107,0.0), 0 0 22px rgba(245,200,107,0.12) inset; }
+        50% { box-shadow: 0 0 0 6px rgba(245,200,107,0.05), 0 0 34px rgba(245,200,107,0.28) inset; }
+      }
+      #frame.hidden { display: none; }
+      /* ---------- bottom ---------- */
+      .bottom {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+        padding: 0 10px max(10px, env(safe-area-inset-bottom));
+        text-align: center; pointer-events: none;
+      }
+      /* 祝福语 + 操作提示：默认收起隐藏，添加照片 / 操作按钮栏时才拉出来 */
+      .foot-text {
+        overflow: hidden;
+        max-height: 0;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: max-height 0.45s ease, opacity 0.35s ease, transform 0.45s ease;
+      }
+      .bottom.show-text .foot-text {
+        max-height: 96px;
+        opacity: 1;
+        transform: none;
+      }
+      .bless-foot {
+        font-family: "Songti SC", "STSong", "SimSun", serif;
+        font-size: clamp(13.5px, 3.9vw, 16px); letter-spacing: 0.14em;
+        color: var(--ink); text-shadow: 0 1px 10px rgba(0,0,0,0.8);
+        margin-bottom: 8px;
+      }
+      .hint { font-size: 11.5px; color: var(--ink-dim); letter-spacing: 0.08em; margin-bottom: 10px; text-shadow: 0 1px 6px rgba(0,0,0,0.8); }
+      .bar {
+        pointer-events: auto;
+        display: flex; flex-wrap: nowrap; justify-content: center; gap: 5px;
+        max-width: 560px; margin: 0 auto;
+      }
+      .btn {
+        appearance: none; border: 1px solid var(--panel-line);
+        background: var(--panel); color: var(--ink);
+        backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        font: inherit; font-size: 12.5px; letter-spacing: 0.04em;
+        min-height: 36px; padding: 7px 9px; border-radius: 999px;
+        cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+        white-space: nowrap; flex: 1 1 auto; min-width: 0;
+        transition: background 0.2s, border-color 0.2s, transform 0.1s;
+        user-select: none; -webkit-user-select: none;
+      }
+      .btn:active { transform: scale(0.96); }
+      .btn.primary { background: rgba(146, 32, 24, 0.62); border-color: rgba(255, 150, 120, 0.45); }
+      .btn.on { background: rgba(146, 108, 30, 0.6); border-color: var(--gold); color: #ffe9b8; }
+      .btn svg { width: 14px; height: 14px; stroke: currentColor; flex: none; }
+      .btn.pulse { animation: btnPulse 2.2s ease-in-out infinite; }
+      @keyframes btnPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(245,200,107,0); }
+        50% { box-shadow: 0 0 16px 2px rgba(245,200,107,0.35); }
+      }
+      .btn.rec { border-color: rgba(255, 130, 115, 0.65); color: #ffd9d2; animation: recPulse 1.1s ease-in-out infinite; }
+      @keyframes recPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(226,72,61,0); }
+        50% { box-shadow: 0 0 14px 2px rgba(226,72,61,0.45); }
+      }
+      /* ---------- save-video fallback tip ---------- */
+      #saveTip {
+        position: fixed; inset: 0; z-index: 22; display: none;
+        align-items: center; justify-content: center;
+        background: rgba(3, 3, 8, 0.82); padding: 26px;
+      }
+      #saveTip.open { display: flex; }
+      #saveTip .save-card {
+        max-width: 400px; width: 100%;
+        background: rgba(22, 18, 34, 0.97);
+        border: 1px solid var(--panel-line); border-radius: 16px;
+        padding: 22px 20px 18px; text-align: center;
+      }
+      #saveTip .save-t { margin: 0 0 10px; font-size: 16.5px; letter-spacing: 0.06em; color: #ffeec4; }
+      #saveTip .save-b { margin: 0 0 16px; font-size: 13.5px; line-height: 1.85; color: var(--ink-dim); text-align: left; }
+      /* ---------- recorded video preview ---------- */
+      #videoPreview {
+        position: fixed; inset: 0; z-index: 23; display: none;
+        align-items: center; justify-content: center;
+        background: rgba(3, 3, 8, 0.86); padding: 22px;
+      }
+      #videoPreview.open { display: flex; }
+      #videoPreview .save-card {
+        max-width: 420px; width: 100%;
+        background: rgba(22, 18, 34, 0.97);
+        border: 1px solid var(--panel-line); border-radius: 16px;
+        padding: 20px 18px 16px; text-align: center;
+        max-height: 92vh; overflow-y: auto;
+      }
+      #videoPreview .save-t { margin: 0 0 12px; font-size: 16.5px; letter-spacing: 0.06em; color: #ffeec4; }
+      #videoPreview .save-b { margin: 0 0 12px; font-size: 13.5px; line-height: 1.8; color: var(--ink-dim); text-align: left; }
+      #pvVideo {
+        width: 100%; max-height: 50vh; display: block;
+        background: #000; border-radius: 10px; margin-bottom: 12px;
+      }
+      .pv-actions { display: flex; gap: 8px; justify-content: center; }
+      .pv-actions .btn { flex: 0 1 auto; text-decoration: none; font-size: 13.5px; min-height: 40px; padding: 8px 18px; }
+      /* ---------- music picker panel ---------- */
+      #musicPanel {
+        position: fixed; inset: 0; z-index: 24; display: none;
+        background: rgba(3, 3, 8, 0.72);
+      }
+      #musicPanel.open { display: block; }
+      #musicPanel [hidden] { display: none !important; }
+      .mp-card {
+        position: absolute; left: 50%; bottom: 0;
+        transform: translateX(-50%);
+        width: min(480px, 100%);
+        max-height: 82vh; overflow-y: auto;
+        background: rgba(22, 18, 34, 0.98);
+        border: 1px solid var(--panel-line); border-bottom: none;
+        border-radius: 18px 18px 0 0;
+        padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+        animation: mpUp 0.28s ease;
+      }
+      @keyframes mpUp {
+        from { transform: translate(-50%, 26px); opacity: 0.4; }
+        to { transform: translate(-50%, 0); opacity: 1; }
+      }
+      .mp-head {
+        display: flex; align-items: center; justify-content: space-between;
+        margin: 2px 2px 12px;
+      }
+      .mp-title { font-size: 16.5px; letter-spacing: 0.1em; color: #ffeec4; }
+      .mp-x {
+        appearance: none; border: 1px solid var(--panel-line); background: var(--panel);
+        color: var(--ink); width: 32px; height: 32px; border-radius: 999px;
+        display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .mp-x svg { width: 15px; height: 15px; stroke: currentColor; }
+      .mp-row {
+        appearance: none; font: inherit; text-align: left; cursor: pointer;
+        display: flex; align-items: center; gap: 10px; width: 100%;
+        min-height: 54px; padding: 10px 14px; margin: 0 0 8px;
+        background: rgba(255, 255, 255, 0.045);
+        border: 1px solid rgba(245, 200, 107, 0.16);
+        border-radius: 12px; color: var(--ink);
+        transition: background 0.2s, border-color 0.2s;
+        user-select: none; -webkit-user-select: none;
+      }
+      .mp-row:active { transform: scale(0.985); }
+      .mp-row.sel { border-color: var(--gold); background: rgba(146, 108, 30, 0.28); }
+      .mp-tx { flex: 1 1 auto; min-width: 0; }
+      .mp-nm { display: block; font-size: 15px; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .mp-sub { display: block; font-size: 11.5px; color: var(--ink-dim); letter-spacing: 0.03em; margin-top: 3px; line-height: 1.45; }
+      .mp-check { flex: none; color: var(--gold); font-size: 17px; opacity: 0; }
+      .mp-row.sel .mp-check { opacity: 1; }
+      .mp-eq, .mp-plus { flex: none; color: var(--gold); font-size: 17px; }
+      .mp-note { margin: 4px 2px 0; font-size: 11.5px; color: var(--ink-dim); letter-spacing: 0.04em; line-height: 1.6; }
+      /* ---------- toast ---------- */
+      #toast {
+        position: fixed; left: 50%; top: 44%; z-index: 9;
+        transform: translate(-50%, -50%) scale(0.92);
+        background: rgba(24, 18, 34, 0.88); color: #ffeec4;
+        border: 1px solid var(--panel-line); border-radius: 999px;
+        padding: 12px 22px; font-size: 15px; letter-spacing: 0.1em;
+        opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+        white-space: nowrap;
+      }
+      #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      /* ---------- lightbox ---------- */
+      #lightbox {
+        position: fixed; inset: 0; z-index: 20; display: none;
+        background: rgba(3, 3, 8, 0.86);
+        align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+        padding: 24px;
+      }
+      #lightbox.open { display: flex; }
+      #lightbox .card {
+        background: #fdfaf3; padding: 10px 10px 34px; border-radius: 5px;
+        max-width: min(86vw, 430px); width: 100%;
+        box-shadow: 0 24px 70px rgba(0,0,0,0.7);
+        transform: rotate(-1.2deg);
+      }
+      #lightbox img { width: 100%; display: block; border-radius: 2px; }
+      #lightbox .tip { color: var(--ink-dim); font-size: 13px; letter-spacing: 0.12em; }
+      /* ---------- fallback ---------- */
+      #nogl {
+        position: fixed; inset: 0; z-index: 30; display: none;
+        align-items: center; justify-content: center; text-align: center;
+        padding: 30px; background: #0a0c18; color: var(--ink); line-height: 2; font-size: 15px;
+      }
+      @media (max-width: 480px) {
+        .bless-main { font-size: clamp(12px, 3.55vw, 14px); }
+      }
+      @media (max-width: 360px) {
+        .btn { font-size: 10.5px; padding: 6px 4px; }
+        .btn svg { display: none; }
+      }
+      @media (max-width: 400px) {
+        .bar { gap: 4px; }
+        .btn { font-size: 11.5px; padding: 6px 6px; letter-spacing: 0.02em; }
+        .btn svg { width: 13px; height: 13px; }
+        .pv-actions .btn { font-size: 13.5px; padding: 8px 16px; }
+      }
+      /* ---------- 优化增量：手势预览 / 蝴蝶 / 星芒涟漪 / 保存面板 ---------- */
+      .top { transition: opacity .6s ease, transform .6s ease; transform-origin: 50% 0; }
+      body.has-photos .top { opacity: .84; transform: scale(.95); }
+      .photo { box-shadow: 0 10px 34px rgba(0,0,0,.55), 0 0 0 1px rgba(245,200,107,.75), 0 0 18px rgba(245,200,107,.35); }
+      .photo img { animation: photoIn .7s cubic-bezier(.2,1.4,.4,1); }
+      @keyframes photoIn { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      #frame { width: min(30vw, 128px); top: 57%; padding: 12px 8px; }
+      .bottom { padding-bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      #gestureBox {
+        position: fixed; right: 10px; bottom: calc(64px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        z-index: 8; width: 118px; border-radius: 12px; overflow: hidden;
+        border: 1px solid var(--panel-line); background: rgba(8,8,18,.72);
+        display: none; cursor: pointer;
+      }
+      #gestureBox.open { display: block; }
+      #gestureBox.mini { width: 52px; }
+      #gestureBox.mini video, #gestureBox.mini #gestureOverlay, #gestureBox.mini #gestureHint { display: none; }
+      #gestureVideo { width: 100%; height: 88px; object-fit: cover; display: block; transform: scaleX(-1); background:#000; }
+      #gestureOverlay { position: absolute; left: 0; top: 0; width: 118px; height: 88px; pointer-events: none; }
+      #gestureState { font-size: 11px; text-align: center; padding: 4px 2px; color: #ffeec4; letter-spacing: .04em; }
+      #gestureHint { font-size: 10px; text-align: center; padding: 0 4px 5px; color: var(--ink-dim); line-height: 1.5; }
+      #butterfly { position: fixed; left: -60px; top: -60px; opacity: 0; z-index: 5; width: 34px; height: 24px; pointer-events: none; will-change: transform; }
+      #butterfly .wing { position: absolute; top: 1px; width: 16px; height: 21px; border-radius: 60% 40% 55% 45%;
+        background: radial-gradient(circle at 35% 35%, #ffe9b8, #e88bb0 55%, #7a5fd0); opacity: .92; }
+      #butterfly .wl { left: 0; transform-origin: 100% 50%; animation: flapL .38s ease-in-out infinite alternate; }
+      #butterfly .wr { right: 0; transform-origin: 0 50%; animation: flapR .38s ease-in-out infinite alternate; }
+      @keyframes flapL { from { transform: rotateY(8deg) rotate(-14deg); } to { transform: rotateY(48deg) rotate(-14deg); } }
+      @keyframes flapR { from { transform: rotateY(-8deg) rotate(14deg); } to { transform: rotateY(-48deg) rotate(14deg); } }
+      .star-ripple { position: fixed; z-index: 7; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%;
+        border: 2px solid rgba(245,200,107,.9); pointer-events: none; animation: ripple 1.1s ease-out forwards; }
+      @keyframes ripple { to { transform: scale(7); opacity: 0; } }
+      #saveSheet, #posterPreview { position: fixed; inset: 0; z-index: 24; display: none; background: rgba(3,3,8,.72); }
+      #saveSheet.open, #posterPreview.open { display: block; }
+      #posterPreview { z-index: 25; align-items: center; justify-content: center; padding: 22px; }
+      #posterPreview.open { display: flex; }
+      #posterImg { width: 100%; max-height: 56vh; object-fit: contain; display: block; border-radius: 10px; margin-bottom: 12px; background:#000; }
+      #ctxLost { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center;
+        text-align: center; padding: 30px; background: rgba(5,7,15,.92); color: var(--ink); line-height: 2; font-size: 15px; cursor: pointer; }
+      #ctxLost.open { display: flex; }
+      .lb-actions { display: flex; gap: 8px; justify-content: center; }
+      .lb-actions .btn { flex: 0 1 auto; padding: 7px 16px; }
+      /* 开场卖点提示：浮在按钮上方，不挡树，几秒后淡出 */
+      #introHint {
+        position: fixed; left: 50%; z-index: 7; pointer-events: none;
+        bottom: calc(60px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translate(-50%, 10px);
+        width: max-content; max-width: calc(100vw - 28px);
+        text-align: center; line-height: 1.65;
+        font-size: 12.5px; letter-spacing: 0.05em; color: #ffeec4;
+        background: rgba(16, 14, 26, 0.62);
+        border: 1px solid var(--panel-line); border-radius: 999px;
+        padding: 7px 16px;
+        backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+        text-shadow: 0 1px 6px rgba(0,0,0,0.7);
+        opacity: 0; transition: opacity 0.7s ease, transform 0.7s ease;
+      }
+      #introHint.show { opacity: 1; transform: translate(-50%, 0); }
+      #introHint b { color: var(--gold); font-weight: 600; }
+      @media (prefers-reduced-motion: reduce) {
+        #introHint { transition: none; }
+        #butterfly { display: none; }
+        .photo img { animation: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #frame, .btn.pulse, .btn.rec { animation: none; }
+        .foot-text { transition: none; }
+        .mp-card { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+
+    <div class="top">
+      <span class="countdown" id="countdown">圣诞快乐</span>
+      <h1>小鱼，圣诞快乐 🎄</h1>
+      <p class="bless-main">愿你这个冬天，有雪落，有灯亮，有好事悄悄靠近。</p>
+      <p class="bless-rotate" id="blessRotate">愿你被这个世界温柔以待</p>
+    </div>
+
+    <div id="orbit"></div>
+
+    <label id="frame" for="fileInput" aria-label="添加照片">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="7" width="18" height="13" rx="2.5"/>
+        <circle cx="12" cy="13.5" r="3.6"/>
+        <path d="M8.5 7l1.6-2.6h3.8L15.5 7"/>
+      </svg>
+      <span class="ft">点我，把照片<br />放进来</span>
+      <span class="fs">选 1～6 张，照片会<br />绕着圣诞树转</span>
+    </label>
+
+    <div class="bottom" id="bottomBar">
+      <div class="foot-text" id="footText" aria-hidden="true">
+        <div class="bless-foot">平安喜乐 · 万事顺遂 · 新的一年也要闪闪发光</div>
+        <div class="hint">左右滑动画面，可以带着照片一起转一转</div>
+      </div>
+      <div class="bar">
+        <label class="btn primary" for="fileInput">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          添加照片
+        </label>
+        <button class="btn" id="btnScatter" type="button" aria-pressed="false">散开</button>
+        <button class="btn" id="btnTheme" type="button">银白款</button>
+        <button class="btn" id="btnGesture" type="button" aria-pressed="false">手势</button>
+        <button class="btn pulse" id="btnMusic" type="button" aria-pressed="false" aria-label="打开音乐">♪ 音乐开</button>
+        <button class="btn" id="btnSave" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>
+          <span id="btnSaveTxt">保存视频</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="introHint" aria-hidden="true">点<b>「手势」</b>挥挥手，树会跟着你动 · <b>7 套主题</b>随便换<br />还能换歌、存海报和视频，都在下面一排<span id="musicHintLine" hidden><br />♪ <b>点一下屏幕音乐就响</b></span></div>
+
+    <div id="toast" role="status"></div>
+
+    <div id="lightbox" role="dialog" aria-label="照片大图">
+      <div class="card"><img id="lightImg" alt="放大的照片" /></div>
+      <div class="lb-actions">
+        <button class="btn" id="lbDelete" type="button">删掉这张</button>
+        <button class="btn" id="lbClear" type="button">清空全部</button>
+      </div>
+      <div class="tip">轻点任意处收起 · 长按绕树的照片也能删单张</div>
+    </div>
+
+    <div id="saveTip" role="dialog" aria-label="保存视频提示">
+      <div class="save-card">
+        <p class="save-t">这台手机没法直接存视频</p>
+        <p class="save-b">别急，用手机自带的「录屏」一样能存下来：先把音乐打开，再从屏幕上方拉下菜单点「录屏」（苹果手机在控制中心里），对着这个页面录二十秒左右。录下来的就是带音乐、带照片、带祝福的视频啦。</p>
+        <button class="btn on" id="saveTipOk" type="button">知道啦</button>
+      </div>
+    </div>
+
+    <div id="videoPreview" role="dialog" aria-label="视频预览">
+      <div class="save-card">
+        <p class="save-t">视频录好啦</p>
+        <video id="pvVideo" controls playsinline preload="metadata"></video>
+        <p class="save-b">点下面的「下载视频」就能存到手机里；也可以长按上面的视频，选「保存视频 / 存储视频」，效果一样。</p>
+        <p class="save-b" id="pvWebm" hidden>小提醒：这台手机不支持直接录 MP4，所以这次录成了 WebM 格式，个别手机（尤其苹果）可能打不开。要是存下来打不开，用手机自带的「录屏」对着这个页面录一段也一样，画面音乐都在。</p>
+        <div class="pv-actions">
+          <a class="btn on" id="pvDownload" href="#" download="小鱼的圣诞树.mp4">下载视频</a>
+          <button class="btn" id="pvClose" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="musicPanel" role="dialog" aria-label="选择音乐">
+      <div class="mp-card">
+        <div class="mp-head">
+          <span class="mp-title">换个音乐</span>
+          <button class="mp-x" id="mpClose" type="button" aria-label="关闭选歌面板">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <button class="mp-row" id="mpMaster" type="button">
+          <span class="mp-tx"><span class="mp-nm" id="mpMasterTxt">打开音乐</span><span class="mp-sub" id="mpMasterSub">放当前选的这首</span></span>
+          <span class="mp-eq" aria-hidden="true">♪</span>
+        </button>
+        <button class="mp-row" type="button" data-track="piano">
+          <span class="mp-tx"><span class="mp-nm">钢琴抒情版</span><span class="mp-sub">轻声进来，副歌推满 · 默认这首</span></span>
+          <span class="mp-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="mp-row" type="button" data-track="jingle">
+          <span class="mp-tx"><span class="mp-nm">铃儿响叮当</span><span class="mp-sub">Jingle Bells · 轻快热闹</span></span>
+          <span class="mp-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="mp-row" type="button" data-track="wish">
+          <span class="mp-tx"><span class="mp-nm">圣诞祝福歌</span><span class="mp-sub">We Wish You a Merry Christmas</span></span>
+          <span class="mp-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="mp-row" type="button" data-track="silent">
+          <span class="mp-tx"><span class="mp-nm">平安夜</span><span class="mp-sub">Silent Night · 安静温柔</span></span>
+          <span class="mp-check" aria-hidden="true">✓</span>
+        </button>
+        <button class="mp-row" id="mpUploadItem" type="button" data-track="upload" hidden>
+          <span class="mp-tx"><span class="mp-nm" id="mpUploadName">我上传的歌</span><span class="mp-sub">手机里的歌 · 点我切换到这首</span></span>
+          <span class="mp-check" aria-hidden="true">✓</span>
+        </button>
+        <label class="mp-row" for="musicFileInput">
+          <span class="mp-tx"><span class="mp-nm">上传自己的歌</span><span class="mp-sub">从手机里选一首音频，只在本机播放，不会上传到任何地方</span></span>
+          <span class="mp-plus" aria-hidden="true">+</span>
+        </label>
+        <p class="mp-note">内置的歌都是页面自己合成演奏的，不用联网。保存视频时，录进去的就是现在选的这首。</p>
+      </div>
+    </div>
+
+    <div id="gestureBox" role="status" aria-label="手势摄像头预览，点我收起或展开">
+      <video id="gestureVideo" playsinline muted autoplay></video>
+      <canvas id="gestureOverlay" width="118" height="88" aria-hidden="true"></canvas>
+      <div id="gestureState">手势准备中…</div>
+      <div id="gestureHint">张开散开 · 握拳聚合 · 左右挥手旋转<br />靠近拉照片 · 双手比心成爱心<br />金框框住手就是看见啦 · 画面不上传</div>
+    </div>
+    <div id="butterfly" aria-hidden="true"><span class="wing wl"></span><span class="wing wr"></span><span style="position:absolute;left:50%;top:3px;width:3px;height:17px;margin-left:-1.5px;border-radius:2px;background:#3a2a4a;"></span></div>
+
+    <div id="saveSheet" role="dialog" aria-label="保存">
+      <div class="mp-card">
+        <div class="mp-head">
+          <span class="mp-title">保存这一刻</span>
+          <button class="mp-x" id="saveSheetClose" type="button" aria-label="关闭保存面板">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+        </div>
+        <button class="mp-row" id="saveVideoItem" type="button">
+          <span class="mp-tx"><span class="mp-nm">保存视频</span><span class="mp-sub">录 20 秒，带音乐、照片和祝福</span></span>
+          <span class="mp-eq" aria-hidden="true">▶</span>
+        </button>
+        <button class="mp-row" id="savePosterItem" type="button">
+          <span class="mp-tx"><span class="mp-nm">保存海报图</span><span class="mp-sub">把现在这一帧存成一张 PNG 图片</span></span>
+          <span class="mp-eq" aria-hidden="true">▣</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="posterPreview" role="dialog" aria-label="海报图预览">
+      <div class="save-card" style="max-width:420px;width:100%;background:rgba(22,18,34,.97);border:1px solid var(--panel-line);border-radius:16px;padding:20px 18px 16px;text-align:center;max-height:92vh;overflow-y:auto;">
+        <p class="save-t" style="margin:0 0 12px;font-size:16.5px;letter-spacing:.06em;color:#ffeec4;">海报图好啦</p>
+        <img id="posterImg" alt="圣诞树海报图" />
+        <p class="save-b" style="margin:0 0 12px;font-size:13.5px;line-height:1.8;color:var(--ink-dim);text-align:left;">点「下载海报」存到手机里；也可以长按上面的图片，选「保存图片」，效果一样。</p>
+        <div class="pv-actions">
+          <a class="btn on" id="posterDownload" href="#" download="小鱼的圣诞树.png">下载海报</a>
+          <button class="btn" id="posterClose" type="button">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="ctxLost" role="alert"><p>画面被手机暂时收走了。<br />轻点这里，圣诞树马上回来。</p></div>
+
+    <div id="nogl"><p>这个浏览器没能打开 3D 画面。<br />换用手机自带浏览器或微信里打开，就能看到圣诞树啦。</p></div>
+
+    <input type="file" id="fileInput" accept="image/*" multiple hidden />
+    <input type="file" id="musicFileInput" accept="audio/*" hidden />
+    <audio id="uploadAudio" loop preload="auto" playsinline hidden></audio>
+
+    <script>
+    'use strict';
+    /* ============================================================
+       小鱼的圣诞树 — 自研 WebGL 引擎（零外部依赖）
+       ============================================================ */
+    var TAU = Math.PI * 2;
+    function clamp(x, a, b) { return x < a ? a : (x > b ? b : x); }
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    var canvas = document.getElementById('gl');
+    var gl = null;
+    try {
+      gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: true })
+        || canvas.getContext('experimental-webgl');
+    } catch (e) { gl = null; }
+    if (!gl) {
+      document.getElementById('nogl').style.display = 'flex';
+      throw new Error('WebGL unavailable');
+    }
+
+    /* ---------------- shaders ---------------- */
+    function compile(type, src) {
+      var s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+        throw new Error('shader: ' + gl.getShaderInfoLog(s));
+      }
+      return s;
+    }
+    function program(vs, fs) {
+      var p = gl.createProgram();
+      gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('link: ' + gl.getProgramInfoLog(p));
+      return p;
+    }
+    function attribs(p, names) {
+      var o = {};
+      names.forEach(function (n) { o[n] = gl.getAttribLocation(p, n); });
+      return o;
+    }
+    function uniforms(p, names) {
+      var o = {};
+      names.forEach(function (n) { o[n] = gl.getUniformLocation(p, n); });
+      return o;
+    }
+
+    var SKY_VS = 'attribute vec2 aP; varying vec2 vUv; void main(){ vUv = aP*0.5+0.5; gl_Position = vec4(aP,0.0,1.0); }';
+    var SKY_FS = [
+      'precision mediump float; varying vec2 vUv; uniform float uT; uniform float uSilver;',
+      'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }',
+      'void main(){',
+      '  float y = vUv.y;',
+      '  vec3 top = mix(vec3(0.020,0.035,0.095), vec3(0.012,0.022,0.075), uSilver);',
+      '  vec3 mid = mix(vec3(0.045,0.075,0.135), vec3(0.035,0.060,0.120), uSilver);',
+      '  vec3 low = mix(vec3(0.075,0.055,0.075), vec3(0.055,0.050,0.085), uSilver);',
+      '  vec3 col = mix(low, mid, smoothstep(0.0,0.45,y));',
+      '  col = mix(col, top, smoothstep(0.42,1.0,y));',
+      // warm horizon glow behind the tree
+      '  float hg = exp(-abs(y-0.30)*7.0) * exp(-abs(vUv.x-0.5)*3.4);',
+      '  col += mix(vec3(0.36,0.17,0.045), vec3(0.10,0.12,0.20), uSilver) * hg * 0.38;',
+      // aurora curtains
+      '  float x = vUv.x;',
+      '  float curt = sin(x*5.0 + uT*0.05 + sin(x*11.0 - uT*0.033)*1.6);',
+      '  float band = exp(-pow((y-0.66-0.09*curt)*3.4, 2.0));',
+      '  float rays = 0.62 + 0.38*sin(x*46.0 + uT*0.16 + curt*3.0);',
+      '  vec3 acol = mix(vec3(0.10,0.85,0.42), vec3(0.52,0.30,0.95), clamp(x+0.22*sin(uT*0.043+1.7),0.0,1.0));',
+      '  col += acol * band * rays * mix(0.13,0.30,uSilver) * smoothstep(0.28,0.55,y);',
+      // stars
+      '  vec2 g = floor(vUv*vec2(300.0,190.0));',
+      '  float h = hash(g);',
+      '  float star = step(0.9975, h) * (0.45+0.55*sin(uT*(1.0+h*2.0)+h*90.0));',
+      '  col += vec3(0.9,0.93,1.0) * star * smoothstep(0.30,0.6,y) * 0.55;',
+      '  gl_FragColor = vec4(col,1.0);',
+      '}'
+    ].join('\n');
+
+    var PT_VS = [
+      'attribute vec3 aTree; attribute vec3 aNeb; attribute vec3 aCol;',
+      'attribute float aSize; attribute float aPh;',
+      'uniform float uT; uniform float uMix; uniform float uRot; uniform float uPx; uniform float uHeart; uniform float uSizeMul;',
+      'uniform mat4 uProj; uniform mat4 uView;',
+      'varying vec3 vC; varying float vTw;',
+      'void main(){',
+      '  float m = clamp(uMix*1.5 - aPh*0.5, 0.0, 1.0);',
+      '  m = m*m*(3.0-2.0*m);',
+      '  vec3 p = mix(aNeb, aTree, m);',
+      '  if(uHeart>0.001){ float ha=aPh*6.28318; float hs=sin(ha);',
+      '    vec3 hp=vec3(16.0*hs*hs*hs, 13.0*cos(ha)-5.0*cos(2.0*ha)-2.0*cos(3.0*ha)-cos(4.0*ha), (fract(aPh*7.31)-0.5)*3.0)*0.115;',
+      '    hp.y+=0.25; p=mix(p,hp,clamp(uHeart,0.0,1.0)); }',
+      '  p.x += sin(uT*0.7 + aPh*40.0)*0.018*(p.y+2.4);',
+      '  float c = cos(uRot), s = sin(uRot);',
+      '  p = vec3(p.x*c - p.z*s, p.y, p.x*s + p.z*c);',
+      '  vec4 mv = uView * vec4(p,1.0);',
+      '  gl_Position = uProj * mv;',
+      '  vTw = 0.78 + 0.30*sin(uT*(1.1+aPh*2.2) + aPh*80.0);',
+      '  vC = aCol;',
+      '  gl_PointSize = aSize * uSizeMul * uPx / max(0.1,-mv.z);',
+      '}'
+    ].join('\n');
+    var PT_FS = [
+      'precision mediump float; varying vec3 vC; varying float vTw;',
+      'uniform float uHard; uniform float uAlpha; uniform float uSpark;',
+      'void main(){',
+      '  vec2 d = gl_PointCoord - 0.5; float r2 = dot(d,d)*4.0;',
+      '  if(r2>1.0) discard;',
+      '  float core = pow(max(0.0,1.0-r2), mix(2.3,0.8,uHard));',
+      '  float cross = max(0.0,1.0-abs(d.x)*14.0)*max(0.0,1.0-abs(d.y)*3.2) + max(0.0,1.0-abs(d.y)*14.0)*max(0.0,1.0-abs(d.x)*3.2);',
+      '  float a = (core + cross*uSpark*0.55) * vTw * uAlpha;',
+      '  gl_FragColor = vec4(vC*a, a);',
+      '}'
+    ].join('\n');
+
+    var SNOW_VS = [
+      'attribute vec3 aPos; attribute vec3 aCol; attribute float aSize; attribute float aPh;',
+      'uniform float uT; uniform float uPx; uniform mat4 uProj; uniform mat4 uView;',
+      'varying vec3 vC; varying float vA;',
+      'void main(){',
+      '  vec3 p = aPos;',
+      '  float range = 6.4;',
+      '  p.y = -2.7 + mod(aPos.y + 2.7 - uT*(0.22+aPh*0.38), range);',
+      '  p.x += sin(uT*0.5 + aPh*44.0)*0.22;',
+      '  p.z += cos(uT*0.37 + aPh*31.0)*0.12;',
+      '  vec4 mv = uView * vec4(p,1.0);',
+      '  gl_Position = uProj * mv;',
+      '  vC = aCol;',
+      '  vA = 0.55 + 0.45*sin(uT*(0.8+aPh) + aPh*70.0);',
+      '  gl_PointSize = aSize * uPx / max(0.1,-mv.z);',
+      '}'
+    ].join('\n');
+    var SNOW_FS = [
+      'precision mediump float; varying vec3 vC; varying float vA; uniform float uAlpha;',
+      'void main(){',
+      '  vec2 d = gl_PointCoord - 0.5; float r2 = dot(d,d)*4.0;',
+      '  if(r2>1.0) discard;',
+      '  float ang = atan(d.y, d.x);',
+      '  float hex = 0.72 + 0.28*cos(ang*6.0);',
+      '  float a = pow(max(0.0,1.0-r2*hex), 2.1) * vA * uAlpha;',
+      '  gl_FragColor = vec4(vC*a, a);',
+      '}'
+    ].join('\n');
+
+    var MET_VS = [
+      'attribute vec3 aPos; attribute float aA;',
+      'uniform float uPx; uniform mat4 uProj; uniform mat4 uView;',
+      'varying float vA;',
+      'void main(){',
+      '  vec4 mv = uView * vec4(aPos,1.0);',
+      '  gl_Position = uProj * mv;',
+      '  vA = aA;',
+      '  gl_PointSize = (0.055 + aA*0.05) * uPx / max(0.1,-mv.z);',
+      '}'
+    ].join('\n');
+    var MET_FS = [
+      'precision mediump float; varying float vA;',
+      'void main(){',
+      '  vec2 d = gl_PointCoord - 0.5; float r2 = dot(d,d)*4.0;',
+      '  if(r2>1.0) discard;',
+      '  float a = pow(max(0.0,1.0-r2),1.4) * vA;',
+      '  gl_FragColor = vec4(vec3(1.0,0.95,0.82)*a, a);',
+      '}'
+    ].join('\n');
+
+    var MESH_VS = [
+      'attribute vec3 aPos; attribute vec3 aNor;',
+      'uniform mat4 uProj; uniform mat4 uView; uniform mat4 uModel; uniform vec3 uCol;',
+      'varying vec3 vC; varying float vL;',
+      'void main(){',
+      '  vec4 wp = uModel * vec4(aPos,1.0);',
+      '  vec3 n = mat3(uModel[0].xyz, uModel[1].xyz, uModel[2].xyz) * aNor;',
+      '  vec3 nn = normalize(n);',
+      '  vL = 0.30 + 0.82*max(dot(nn, normalize(vec3(0.45,0.8,0.55))), 0.0)',
+      '     + 0.10*pow(1.0-abs(nn.z), 2.0);',
+      '  vC = uCol;',
+      '  gl_Position = uProj * uView * wp;',
+      '}'
+    ].join('\n');
+    var MESH_FS = 'precision mediump float; varying vec3 vC; varying float vL; uniform float uAlpha; void main(){ gl_FragColor = vec4(vC*vL, uAlpha); }';
+
+    var BLUR_FS = [
+      'precision mediump float; varying vec2 vUv; uniform sampler2D uTex; uniform vec2 uDir;',
+      'void main(){',
+      '  vec3 c = texture2D(uTex, vUv).rgb * 0.227;',
+      '  c += texture2D(uTex, vUv + uDir*1.38).rgb * 0.316;',
+      '  c += texture2D(uTex, vUv - uDir*1.38).rgb * 0.316;',
+      '  c += texture2D(uTex, vUv + uDir*3.23).rgb * 0.070;',
+      '  c += texture2D(uTex, vUv - uDir*3.23).rgb * 0.070;',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'
+    ].join('\n');
+    var BRIGHT_FS = [
+      'precision mediump float; varying vec2 vUv; uniform sampler2D uTex;',
+      'void main(){',
+      '  vec3 c = texture2D(uTex, vUv).rgb;',
+      '  vec3 b = max(c - 0.58, 0.0) * 1.2;',
+      '  gl_FragColor = vec4(b, 1.0);',
+      '}'
+    ].join('\n');
+    var COMP_FS = [
+      'precision mediump float; varying vec2 vUv; uniform sampler2D uScene; uniform sampler2D uBloom; uniform float uStrength;',
+      'void main(){',
+      '  vec3 c = texture2D(uScene, vUv).rgb + texture2D(uBloom, vUv).rgb * uStrength;',
+      '  c = vec3(1.0) - exp(-c * 0.88);',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'
+    ].join('\n');
+
+    var skyProg = program(SKY_VS, SKY_FS);
+    var ptProg = program(PT_VS, PT_FS);
+    var snowProg = program(SNOW_VS, SNOW_FS);
+    var metProg = program(MET_VS, MET_FS);
+    var meshProg = program(MESH_VS, MESH_FS);
+    var blurProg = program(SKY_VS, BLUR_FS);
+    var brightProg = program(SKY_VS, BRIGHT_FS);
+    var compProg = program(SKY_VS, COMP_FS);
+
+    var skyA = attribs(skyProg, ['aP']);
+    var skyU = uniforms(skyProg, ['uT', 'uSilver']);
+    var ptA = attribs(ptProg, ['aTree', 'aNeb', 'aCol', 'aSize', 'aPh']);
+    var ptU = uniforms(ptProg, ['uT', 'uMix', 'uRot', 'uPx', 'uProj', 'uView', 'uHard', 'uAlpha', 'uHeart', 'uSizeMul', 'uSpark']);
+    var snA = attribs(snowProg, ['aPos', 'aCol', 'aSize', 'aPh']);
+    var snU = uniforms(snowProg, ['uT', 'uPx', 'uProj', 'uView', 'uAlpha']);
+    var metA = attribs(metProg, ['aPos', 'aA']);
+    var metU = uniforms(metProg, ['uPx', 'uProj', 'uView']);
+    var meshA = attribs(meshProg, ['aPos', 'aNor']);
+    var meshU = uniforms(meshProg, ['uProj', 'uView', 'uModel', 'uCol', 'uAlpha']);
+    var blurU = uniforms(blurProg, ['uTex', 'uDir']);
+    var brightU = uniforms(brightProg, ['uTex']);
+    var compU = uniforms(compProg, ['uScene', 'uBloom', 'uStrength']);
+    var quadA = { sky: skyA.aP, blur: gl.getAttribLocation(blurProg, 'aP'), bright: gl.getAttribLocation(brightProg, 'aP'), comp: gl.getAttribLocation(compProg, 'aP') };
+
+    /* fullscreen quad */
+    var quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    function drawQuad(loc) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.disableVertexAttribArray(loc);
+    }
+
+    /* ---------------- framebuffers ---------------- */
+    function makeFBO(w, h, withDepth) {
+      var tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      var fb = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      var rb = null;
+      if (withDepth) {
+        rb = gl.createRenderbuffer();
+        gl.bindRenderbuffer(gl.RENDERBUFFER, rb);
+        gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb);
+        gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return { fb: fb, tex: tex, rb: rb, w: w, h: h };
+    }
+    var sceneT = null, bloomA = null, bloomB = null;
+    function sizeTargets(w, h) {
+      if (sceneT) { gl.deleteFramebuffer(sceneT.fb); gl.deleteTexture(sceneT.tex); if (sceneT.rb) gl.deleteRenderbuffer(sceneT.rb); }
+      if (bloomA) { gl.deleteFramebuffer(bloomA.fb); gl.deleteTexture(bloomA.tex); }
+      if (bloomB) { gl.deleteFramebuffer(bloomB.fb); gl.deleteTexture(bloomB.tex); }
+      sceneT = makeFBO(w, h, true);
+      var bd = qTier === 0 ? 2 : (qTier === 1 ? 3 : 4);
+      bloomA = makeFBO(Math.max(2, Math.floor(w / bd)), Math.max(2, Math.floor(h / bd)));
+      bloomB = makeFBO(Math.max(2, Math.floor(w / bd)), Math.max(2, Math.floor(h / bd)));
+    }
+
+    /* ---------------- matrices ---------------- */
+    function perspective(fovY, aspect, near, far) {
+      var f = 1 / Math.tan(fovY / 2), nf = 1 / (near - far);
+      return new Float32Array([
+        f / aspect, 0, 0, 0,
+        0, f, 0, 0,
+        0, 0, (far + near) * nf, -1,
+        0, 0, 2 * far * near * nf, 0
+      ]);
+    }
+    function translation(x, y, z) {
+      return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
+    }
+    function rotY(a) {
+      var c = Math.cos(a), s = Math.sin(a);
+      return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]);
+    }
+    function modelTRS(x, y, z, ry, sx, sy, sz) {
+      var c = Math.cos(ry), s = Math.sin(ry);
+      return new Float32Array([
+        c * sx, 0, -s * sx, 0,
+        0, sy, 0, 0,
+        s * sz, 0, c * sz, 0,
+        x, y, z, 1
+      ]);
+    }
+
+    /* ---------------- particle buffers ---------------- */
+    function makePoints(data) {
+      // data: {tree, neb, col, size, ph} Float32Arrays
+      var n = data.size.length;
+      function buf(arr, itemSize) {
+        var b = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b);
+        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        return { b: b, sz: itemSize };
+      }
+      return {
+        n: n,
+        tree: buf(data.tree, 3), neb: buf(data.neb, 3), col: buf(data.col, 3),
+        size: buf(data.size, 1), ph: buf(data.ph, 1)
+      };
+    }
+    function drawPoints(P, hard, alpha, mixV, rot, opt) {
+      opt = opt || {};
+      gl.useProgram(ptProg);
+      function bind(attrLoc, entry) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, entry.b);
+        gl.enableVertexAttribArray(attrLoc);
+        gl.vertexAttribPointer(attrLoc, entry.sz, gl.FLOAT, false, 0, 0);
+      }
+      bind(ptA.aTree, P.tree); bind(ptA.aNeb, P.neb); bind(ptA.aCol, P.col);
+      bind(ptA.aSize, P.size); bind(ptA.aPh, P.ph);
+      gl.uniform1f(ptU.uT, timeNow);
+      gl.uniform1f(ptU.uMix, mixV);
+      gl.uniform1f(ptU.uRot, rot);
+      gl.uniform1f(ptU.uPx, pxScale);
+      gl.uniformMatrix4fv(ptU.uProj, false, projM);
+      gl.uniformMatrix4fv(ptU.uView, false, viewM);
+      gl.uniform1f(ptU.uHard, hard);
+      gl.uniform1f(ptU.uAlpha, alpha);
+      gl.uniform1f(ptU.uHeart, opt.heart || 0);
+      gl.uniform1f(ptU.uSizeMul, opt.sizeMul || 1);
+      gl.uniform1f(ptU.uSpark, opt.spark || 0);
+      gl.drawArrays(gl.POINTS, 0, opt.count ? Math.min(P.n, opt.count) : P.n);
+      [ptA.aTree, ptA.aNeb, ptA.aCol, ptA.aSize, ptA.aPh].forEach(function (l) { gl.disableVertexAttribArray(l); });
+    }
+    function disposePoints(P) {
+      if (!P) return;
+      [P.tree, P.neb, P.col, P.size, P.ph].forEach(function (e) { if (e && e.b) gl.deleteBuffer(e.b); });
+    }
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function spherePos(r) {
+      var u = Math.random() * 2 - 1, th = Math.random() * TAU;
+      var s = Math.sqrt(1 - u * u);
+      return [r * s * Math.cos(th), r * u * 0.82, r * s * Math.sin(th)];
+    }
+    var ORNAMENT_COLORS = [
+      [1.25, 0.22, 0.16], [1.25, 0.55, 0.12], [1.30, 0.95, 0.35], [0.30, 0.55, 1.25],
+      [1.25, 0.45, 0.75], [0.35, 1.15, 0.45], [0.75, 0.45, 1.25], [1.20, 0.85, 0.55]
+    ];
+    var ORNAMENT_SILVER = [
+      [1.15, 1.20, 1.30], [0.75, 0.85, 1.25], [1.25, 1.05, 0.60], [0.95, 1.05, 1.20],
+      [1.10, 0.95, 1.15], [0.80, 1.05, 1.15], [1.20, 1.15, 0.95], [1.05, 1.10, 1.25]
+    ];
+    function treeRadius(t) { return 2.05 * Math.pow(1 - t, 0.92) + 0.05; }
+
+
+    /* 多主题（借鉴开源多主题平滑切换思路，本地配色零外部资源） */
+    var THEMES = [
+      { name: '暖彩款', silver: 0, ribbon: [1.05,0.78,0.32],
+        tree: [[[0.16,0.44,0.19],0.52],[[0.95,0.64,0.26],0.74],[[0.92,0.84,0.68],0.88],[[0.85,0.26,0.17],1]],
+        orn: null, dust: [[0.85,0.62,0.35],[0.55,0.42,0.85]], ground: [[1.0,0.78,0.42],[0.95,0.92,0.85]] },
+      { name: '银白款', silver: 1, ribbon: [0.95,0.92,0.74],
+        tree: [[[0.80,0.86,0.98],0.62],[[0.52,0.64,0.94],0.82],[[0.92,0.82,0.60],0.93],[[0.74,0.80,0.94],1]],
+        orn: 'silver', dust: [[0.55,0.62,0.95],[0.55,0.62,0.95]], ground: [[0.75,0.82,1.05],[0.75,0.82,1.05]] },
+      { name: '玫瑰粉', silver: 0, ribbon: [1.05,0.62,0.72],
+        tree: [[[0.62,0.20,0.36],0.5],[[0.92,0.45,0.60],0.74],[[0.95,0.78,0.72],0.88],[[0.78,0.32,0.50],1]],
+        orn: [[1.25,0.55,0.70],[1.2,0.85,0.6],[1.1,0.4,0.55],[0.95,0.9,0.95]], dust: [[0.9,0.5,0.65],[0.7,0.45,0.8]], ground: [[1.0,0.7,0.75],[0.98,0.9,0.88]] },
+      { name: '薰衣草', silver: 0.35, ribbon: [0.85,0.72,1.05],
+        tree: [[[0.32,0.24,0.82],0.5],[[0.55,0.42,0.98],0.74],[[0.82,0.76,1.0],0.88],[[0.45,0.35,0.92],1]],
+        orn: [[0.8,0.6,1.25],[1.05,0.85,0.5],[0.65,0.75,1.2],[1.1,0.7,1.05]], dust: [[0.6,0.5,0.95],[0.85,0.6,0.9]], ground: [[0.75,0.68,1.05],[0.92,0.9,1.0]] },
+      { name: '香槟金', silver: 0, ribbon: [1.15,0.92,0.5],
+        tree: [[[0.78,0.60,0.28],0.5],[[1.05,0.84,0.45],0.74],[[0.98,0.92,0.76],0.88],[[0.9,0.7,0.35],1]],
+        orn: [[1.25,0.95,0.45],[1.15,0.75,0.35],[1.2,1.05,0.8],[0.95,0.6,0.25]], dust: [[0.95,0.78,0.4],[0.85,0.65,0.45]], ground: [[1.05,0.85,0.5],[0.98,0.92,0.8]] },
+      { name: '冰川蓝', silver: 0.7, ribbon: [0.6,0.9,1.1],
+        tree: [[[0.18,0.48,0.72],0.5],[[0.4,0.78,1.0],0.74],[[0.85,0.95,1.0],0.88],[[0.3,0.62,0.95],1]],
+        orn: [[0.5,0.85,1.25],[0.9,0.97,1.1],[0.4,0.65,1.15],[1.1,0.95,0.6]], dust: [[0.45,0.7,1.0],[0.6,0.85,0.95]], ground: [[0.65,0.85,1.05],[0.92,0.96,1.0]] },
+      { name: '七彩款', silver: 0.2, ribbon: [1.05,0.8,0.4],
+        tree: [[[0.9,0.3,0.35],0.2],[[0.95,0.65,0.25],0.4],[[0.35,0.8,0.4],0.6],[[0.3,0.55,1.0],0.8],[[0.75,0.45,1.0],1]],
+        orn: null, dust: [[0.9,0.5,0.6],[0.5,0.7,1.0]], ground: [[1.0,0.8,0.5],[0.9,0.85,1.0]] }
+    ];
+    var themeIdx = 0;
+    /* 按屏幕与设备自动调粒子预算：低端机少一点保流畅，大屏多一点更细腻 */
+    var particleBudget = (function () {
+      var cores = navigator.hardwareConcurrency || 4;
+      var mem = navigator.deviceMemory || 4;
+      var small = Math.min(window.innerWidth, window.innerHeight) < 500;
+      if (cores <= 4 || mem <= 3) return small ? 11000 : 13000;
+      if (window.innerWidth >= 1100 && cores >= 8) return 23000;
+      return 18000;
+    })();
+    function buildTreePoints(theme) {
+      var N = particleBudget;
+      var tree = new Float32Array(N * 3), neb = new Float32Array(N * 3),
+          col = new Float32Array(N * 3), size = new Float32Array(N), ph = new Float32Array(N);
+      for (var i = 0; i < N; i++) {
+        // sample t with density ~ cone cross-section area, so the narrow top doesn't pile up
+        var t = 1 - Math.pow(1 - Math.random(), 1 / 2.3);
+        var y = -2.3 + t * 4.9;
+        var maxR = treeRadius(t);
+        var ang = Math.random() * TAU;
+        var rr = maxR * (0.30 + 0.70 * Math.random());
+        rr *= 0.92 + 0.08 * Math.sin(t * 42.0 + ang * 2.0);
+        var x = Math.cos(ang) * rr, z = Math.sin(ang) * rr;
+        y -= (rr / (maxR + 0.001)) * 0.10 * (1 - t);
+        tree[i * 3] = x; tree[i * 3 + 1] = y; tree[i * 3 + 2] = z;
+        var np = spherePos(rnd(2.0, 3.4));
+        neb[i * 3] = np[0]; neb[i * 3 + 1] = np[1] + 0.2; neb[i * 3 + 2] = np[2];
+        var c = theme.tree[theme.tree.length - 1][0], pick = Math.random();
+        for (var ti = 0; ti < theme.tree.length; ti++) {
+          if (pick < theme.tree[ti][1]) { c = theme.tree[ti][0]; break; }
+        }
+        var b = rnd(0.5, 0.95);
+        col[i * 3] = c[0] * b; col[i * 3 + 1] = c[1] * b; col[i * 3 + 2] = c[2] * b;
+        size[i] = rnd(0.034, 0.078) * (1.02 - 0.35 * t);
+        ph[i] = Math.random();
+      }
+      return makePoints({ tree: tree, neb: neb, col: col, size: size, ph: ph });
+    }
+    function buildRibbon(theme) {
+      var N = 950;
+      var tree = new Float32Array(N * 3), col = new Float32Array(N * 3),
+          size = new Float32Array(N), ph = new Float32Array(N);
+      var cGold = theme.ribbon;
+      for (var i = 0; i < N; i++) {
+        var t = i / N;
+        var ang = t * TAU * 5.2 + 0.6;
+        var r = treeRadius(t) + 0.10;
+        tree[i * 3] = Math.cos(ang) * r;
+        tree[i * 3 + 1] = -2.26 + t * 4.78;
+        tree[i * 3 + 2] = Math.sin(ang) * r;
+        var b = rnd(0.8, 1.2);
+        col[i * 3] = cGold[0] * b; col[i * 3 + 1] = cGold[1] * b; col[i * 3 + 2] = cGold[2] * b;
+        size[i] = rnd(0.05, 0.075);
+        ph[i] = Math.random();
+      }
+      return makePoints({ tree: tree, neb: tree, col: col, size: size, ph: ph });
+    }
+    function buildOrnaments(theme) {
+      var palette = theme.orn === 'silver' ? ORNAMENT_SILVER : (theme.orn || ORNAMENT_COLORS);
+      var N = 330;
+      var tree = new Float32Array(N * 3), col = new Float32Array(N * 3),
+          size = new Float32Array(N), ph = new Float32Array(N);
+      for (var i = 0; i < N; i++) {
+        var t = Math.pow(Math.random(), 0.8);
+        var ang = Math.random() * TAU;
+        var r = treeRadius(t) * rnd(0.90, 1.0);
+        tree[i * 3] = Math.cos(ang) * r;
+        tree[i * 3 + 1] = -2.3 + t * 4.85;
+        tree[i * 3 + 2] = Math.sin(ang) * r;
+        var c = palette[(Math.random() * palette.length) | 0];
+        col[i * 3] = c[0] * 0.88; col[i * 3 + 1] = c[1] * 0.88; col[i * 3 + 2] = c[2] * 0.88;
+        size[i] = rnd(0.10, 0.16);
+        ph[i] = Math.random();
+      }
+      return makePoints({ tree: tree, neb: tree, col: col, size: size, ph: ph });
+    }
+    function buildBerries() {
+      var clusters = 46, per = 6, N = clusters * per;
+      var tree = new Float32Array(N * 3), col = new Float32Array(N * 3),
+          size = new Float32Array(N), ph = new Float32Array(N);
+      var k = 0;
+      for (var ci = 0; ci < clusters; ci++) {
+        var t = Math.pow(Math.random(), 0.85);
+        var ang = Math.random() * TAU;
+        var r = treeRadius(t) * rnd(0.9, 0.99);
+        var cx = Math.cos(ang) * r, cy = -2.3 + t * 4.85, cz = Math.sin(ang) * r;
+        for (var j = 0; j < per; j++, k++) {
+          tree[k * 3] = cx + rnd(-0.055, 0.055);
+          tree[k * 3 + 1] = cy + rnd(-0.055, 0.055);
+          tree[k * 3 + 2] = cz + rnd(-0.055, 0.055);
+          var b = rnd(0.8, 1.1);
+          col[k * 3] = 1.05 * b; col[k * 3 + 1] = 0.14 * b; col[k * 3 + 2] = 0.10 * b;
+          size[k] = rnd(0.05, 0.068);
+          ph[k] = Math.random();
+        }
+      }
+      return makePoints({ tree: tree, neb: tree, col: col, size: size, ph: ph });
+    }
+    function buildStar() {
+      var tree = new Float32Array([0, 2.82, 0, 0, 2.82, 0]);
+      var col = new Float32Array([1.20, 0.92, 0.42, 1.25, 1.15, 1.0]);
+      var size = new Float32Array([0.36, 0.15]);
+      var ph = new Float32Array([0.13, 0.13]);
+      return makePoints({ tree: tree, neb: tree, col: col, size: size, ph: ph });
+    }
+    function buildDust(theme) {
+      var N = 1300;
+      var pos = new Float32Array(N * 3), col = new Float32Array(N * 3),
+          size = new Float32Array(N), ph = new Float32Array(N);
+      for (var i = 0; i < N; i++) {
+        var arm = i % 2, t = Math.random();
+        var ang = t * Math.PI * 4.2 + arm * Math.PI + rnd(-0.3, 0.3);
+        var r = 2.5 + t * 1.1 + rnd(-0.25, 0.25);
+        pos[i * 3] = Math.cos(ang) * r;
+        pos[i * 3 + 1] = -2.2 + t * 5.4 + rnd(-0.2, 0.2);
+        pos[i * 3 + 2] = Math.sin(ang) * r;
+        var c = theme.dust[arm ? 1 : 0];
+        var b = rnd(0.18, 0.42);
+        col[i * 3] = c[0] * b; col[i * 3 + 1] = c[1] * b; col[i * 3 + 2] = c[2] * b;
+        size[i] = rnd(0.04, 0.09);
+        ph[i] = Math.random();
+      }
+      return makePoints({ tree: pos, neb: pos, col: col, size: size, ph: ph });
+    }
+    function buildGround(theme) {
+      var N = 3800;
+      var pos = new Float32Array(N * 3), col = new Float32Array(N * 3),
+          size = new Float32Array(N), ph = new Float32Array(N);
+      for (var i = 0; i < N; i++) {
+        var r = Math.sqrt(Math.random()) * 4.2, ang = Math.random() * TAU;
+        pos[i * 3] = Math.cos(ang) * r;
+        pos[i * 3 + 1] = -2.36 + rnd(-0.015, 0.015);
+        pos[i * 3 + 2] = Math.sin(ang) * r;
+        var c = Math.random() < 0.6 ? theme.ground[0] : theme.ground[1];
+        var b = rnd(0.3, 0.95) * (1 - r / 5.6);
+        col[i * 3] = c[0] * b; col[i * 3 + 1] = c[1] * b; col[i * 3 + 2] = c[2] * b;
+        size[i] = rnd(0.03, 0.07);
+        ph[i] = Math.random();
+      }
+      return makePoints({ tree: pos, neb: pos, col: col, size: size, ph: ph });
+    }
+    function buildSnow(count, big) {
+      var pos = new Float32Array(count * 3), col = new Float32Array(count * 3),
+          size = new Float32Array(count), ph = new Float32Array(count);
+      for (var i = 0; i < count; i++) {
+        pos[i * 3] = rnd(-5.2, 5.2);
+        pos[i * 3 + 1] = rnd(-2.7, 3.7);
+        pos[i * 3 + 2] = big ? rnd(1.2, 2.8) : rnd(-2.6, 2.2);
+        var b = big ? rnd(0.5, 0.8) : rnd(0.65, 1.0);
+        col[i * 3] = 0.92 * b; col[i * 3 + 1] = 0.95 * b; col[i * 3 + 2] = 1.05 * b;
+        size[i] = big ? rnd(0.30, 0.55) : rnd(0.028, 0.065);
+        ph[i] = Math.random();
+      }
+      function buf(arr, sz) {
+        var b2 = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, b2);
+        gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+        return { b: b2, sz: sz };
+      }
+      return { n: count, pos: buf(pos, 3), col: buf(col, 3), size: buf(size, 1), ph: buf(ph, 1) };
+    }
+    function drawSnow(S, alpha, count) {
+      gl.useProgram(snowProg);
+      function bind(loc, e) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, e.b);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, e.sz, gl.FLOAT, false, 0, 0);
+      }
+      bind(snA.aPos, S.pos); bind(snA.aCol, S.col); bind(snA.aSize, S.size); bind(snA.aPh, S.ph);
+      gl.uniform1f(snU.uT, timeNow);
+      gl.uniform1f(snU.uPx, pxScale);
+      gl.uniformMatrix4fv(snU.uProj, false, projM);
+      gl.uniformMatrix4fv(snU.uView, false, viewM);
+      gl.uniform1f(snU.uAlpha, alpha);
+      gl.drawArrays(gl.POINTS, 0, count ? Math.min(S.n, count) : S.n);
+      [snA.aPos, snA.aCol, snA.aSize, snA.aPh].forEach(function (l) { gl.disableVertexAttribArray(l); });
+    }
+
+    /* ---------------- gift boxes (mesh) ---------------- */
+    function cubeGeo() {
+      var faces = [
+        { n: [0, 0, 1], c: [[-0.5, -0.5, 0.5], [0.5, -0.5, 0.5], [0.5, 0.5, 0.5], [-0.5, 0.5, 0.5]] },
+        { n: [0, 0, -1], c: [[0.5, -0.5, -0.5], [-0.5, -0.5, -0.5], [-0.5, 0.5, -0.5], [0.5, 0.5, -0.5]] },
+        { n: [1, 0, 0], c: [[0.5, -0.5, 0.5], [0.5, -0.5, -0.5], [0.5, 0.5, -0.5], [0.5, 0.5, 0.5]] },
+        { n: [-1, 0, 0], c: [[-0.5, -0.5, -0.5], [-0.5, -0.5, 0.5], [-0.5, 0.5, 0.5], [-0.5, 0.5, -0.5]] },
+        { n: [0, 1, 0], c: [[-0.5, 0.5, 0.5], [0.5, 0.5, 0.5], [0.5, 0.5, -0.5], [-0.5, 0.5, -0.5]] },
+        { n: [0, -1, 0], c: [[-0.5, -0.5, -0.5], [0.5, -0.5, -0.5], [0.5, -0.5, 0.5], [-0.5, -0.5, 0.5]] }
+      ];
+      var pos = [], nor = [];
+      faces.forEach(function (f) {
+        var idx = [0, 1, 2, 0, 2, 3];
+        idx.forEach(function (i) { pos.push(f.c[i][0], f.c[i][1], f.c[i][2]); nor.push(f.n[0], f.n[1], f.n[2]); });
+      });
+      return { pos: new Float32Array(pos), nor: new Float32Array(nor), count: 36 };
+    }
+    var cube = cubeGeo();
+    var cubePosBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, cubePosBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, cube.pos, gl.STATIC_DRAW);
+    var cubeNorBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, cubeNorBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, cube.nor, gl.STATIC_DRAW);
+    var GIFTS = [
+      { x: -1.18, z: 0.95, s: 0.54, ry: 0.5, body: [0.58, 0.13, 0.11], lid: [0.70, 0.18, 0.15], rib: [0.96, 0.70, 0.28] },
+      { x: 1.12, z: 1.08, s: 0.43, ry: -0.4, body: [0.10, 0.36, 0.21], lid: [0.14, 0.45, 0.27], rib: [0.96, 0.70, 0.28] },
+      { x: 0.72, z: 1.42, s: 0.32, ry: 0.9, body: [0.16, 0.24, 0.56], lid: [0.21, 0.31, 0.68], rib: [0.89, 0.84, 0.69] }
+    ];
+    function bindCube() {
+      gl.bindBuffer(gl.ARRAY_BUFFER, cubePosBuf);
+      gl.enableVertexAttribArray(meshA.aPos);
+      gl.vertexAttribPointer(meshA.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, cubeNorBuf);
+      gl.enableVertexAttribArray(meshA.aNor);
+      gl.vertexAttribPointer(meshA.aNor, 3, gl.FLOAT, false, 0, 0);
+    }
+    function unbindCube() {
+      gl.disableVertexAttribArray(meshA.aPos);
+      gl.disableVertexAttribArray(meshA.aNor);
+    }
+    function drawGiftShadow(g, rot) {
+      // 贴地暗影：礼盒坐实在地面上，不再像漂着的色块
+      gl.uniform1f(meshU.uAlpha, 0.42);
+      gl.uniform3f(meshU.uCol, 0.01, 0.01, 0.03);
+      gl.uniformMatrix4fv(meshU.uModel, false,
+        modelTRS(g.x, -2.352, g.z, rot + g.ry, g.s * 1.7, 0.015, g.s * 1.7));
+      gl.drawArrays(gl.TRIANGLES, 0, cube.count);
+    }
+    function drawGift(g, rot) {
+      var a = rot + g.ry, s = g.s, base = -2.36;
+      var ca = Math.cos(a), sa = Math.sin(a);
+      function bow(dx, tilt) {
+        // 蝴蝶结两翼：沿礼盒本地 x 轴偏移（本地 +x 在世界里是 (cos, 0, -sin)）
+        return { m: modelTRS(g.x + dx * ca, base + s * 1.10, g.z - dx * sa, a + tilt,
+                             s * 0.36, s * 0.13, s * 0.21), c: g.rib };
+      }
+      var parts = [
+        { m: modelTRS(g.x, base + s * 0.42, g.z, a, s, s * 0.84, s), c: g.body },
+        { m: modelTRS(g.x, base + s * 0.93, g.z, a, s * 1.08, s * 0.18, s * 1.08), c: g.lid },
+        { m: modelTRS(g.x, base + s * 0.52, g.z, a, s * 1.11, s * 1.05, s * 0.20), c: g.rib },
+        { m: modelTRS(g.x, base + s * 0.52, g.z, a, s * 0.20, s * 1.05, s * 1.11), c: g.rib },
+        bow(-s * 0.17, 0.55),
+        bow(s * 0.17, -0.55),
+        { m: modelTRS(g.x, base + s * 1.10, g.z, a, s * 0.17, s * 0.14, s * 0.17), c: g.rib }
+      ];
+      gl.uniform1f(meshU.uAlpha, 1.0);
+      parts.forEach(function (part) {
+        gl.uniform3f(meshU.uCol, part.c[0], part.c[1], part.c[2]);
+        gl.uniformMatrix4fv(meshU.uModel, false, part.m);
+        gl.drawArrays(gl.TRIANGLES, 0, cube.count);
+      });
+    }
+
+    /* ---------------- meteor ---------------- */
+    var MET_N = 26;
+    var metPos = new Float32Array(MET_N * 3);
+    var metAlpha = new Float32Array(MET_N);
+    var metPosBuf = gl.createBuffer();
+    var metAlpBuf = gl.createBuffer();
+    var meteor = { active: false, t: 0, x: 0, y: 0, vx: 0, vy: 0, next: 5 };
+    function updateMeteor(dt) {
+      var i;
+      if (!meteor.active) {
+        meteor.next -= dt;
+        if (meteor.next <= 0) {
+          meteor.active = true; meteor.t = 0;
+          meteor.x = rnd(-4.5, 0.5); meteor.y = rnd(2.3, 3.6);
+          meteor.vx = rnd(2.4, 3.4); meteor.vy = -rnd(1.1, 1.6);
+        }
+      } else {
+        meteor.t += dt;
+        meteor.x += meteor.vx * dt;
+        meteor.y += meteor.vy * dt;
+        if (meteor.t > 1.5) { meteor.active = false; meteor.next = rnd(5, 10); }
+      }
+      var fade = meteor.active ? Math.sin(Math.min(1, meteor.t / 1.5) * Math.PI) : 0;
+      for (i = 0; i < MET_N; i++) {
+        var k = i / (MET_N - 1);
+        metPos[i * 3] = meteor.x - meteor.vx * k * 0.55;
+        metPos[i * 3 + 1] = meteor.y - meteor.vy * k * 0.55;
+        metPos[i * 3 + 2] = -2.5;
+        metAlpha[i] = fade * (1 - k) * 0.9;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, metPosBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, metPos, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, metAlpBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, metAlpha, gl.DYNAMIC_DRAW);
+    }
+    function drawMeteor() {
+      gl.useProgram(metProg);
+      gl.bindBuffer(gl.ARRAY_BUFFER, metPosBuf);
+      gl.enableVertexAttribArray(metA.aPos);
+      gl.vertexAttribPointer(metA.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, metAlpBuf);
+      gl.enableVertexAttribArray(metA.aA);
+      gl.vertexAttribPointer(metA.aA, 1, gl.FLOAT, false, 0, 0);
+      gl.uniform1f(metU.uPx, pxScale);
+      gl.uniformMatrix4fv(metU.uProj, false, projM);
+      gl.uniformMatrix4fv(metU.uView, false, viewM);
+      gl.drawArrays(gl.POINTS, 0, MET_N);
+      gl.disableVertexAttribArray(metA.aPos);
+      gl.disableVertexAttribArray(metA.aA);
+    }
+
+    /* ---------------- scene state ---------------- */
+    var FOV = 42 * Math.PI / 180;
+    var projM = null, viewM = null, pxScale = 1;
+    var camDist = 9.2, camBase = 9.2, camX = 0, camY = 0.3, camYBase = 0.3;
+    var timeNow = 0, lastTs = 0;
+    var rot = 0, rotVel = 0.055, dragging = false, lastInteract = -10;
+    var mixCur = 0, mixTarget = 1, scattered = false;
+    var silver = 0, silverTarget = 0;
+    var heartCur = 0, heartTarget = 0, heartUntil = 0;
+    var beatLevel = 0, starPulse = 0, zoomMul = 1;
+    /* 自适应质量：帧率不够就依次降清晰度/辉光/雪量，够了再慢慢升回来 */
+    var qTier = 0, qDprCaps = [1.75, 1.35, 1.1, 1.0];
+    var fpsEma = 60, qLastChange = 0, qWarmUntil = 0;
+    function dprCap() { return qDprCaps[qTier]; }
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* 开场演示：聚成树 -> 散成星海放烟花 -> 聚合回来，只演一次；
+       用户一触摸/点击立即交还控制；减少动态效果时不自动演示 */
+    var intro = { active: !reducedMotion, phase: 'assemble' };
+    var hintShown = false, hintHideAt = 10.5;
+
+    var treePts = buildTreePoints(THEMES[0]);
+    var ribbonPts = buildRibbon(THEMES[0]);
+    var ornPts = buildOrnaments(THEMES[0]);
+    var berryPts = buildBerries();
+    var starPts = buildStar();
+    var dustPts = buildDust(THEMES[0]);
+    var groundPts = buildGround(THEMES[0]);
+    var snowPts = buildSnow(650, false);
+    var flakePts = buildSnow(22, true);
+
+    function rebuildTheme() {
+      // 先释放旧粒子组的显存再建新的，连切主题不泄漏
+      disposePoints(treePts); disposePoints(ribbonPts); disposePoints(ornPts);
+      disposePoints(dustPts); disposePoints(groundPts);
+      var th = THEMES[themeIdx];
+      treePts = buildTreePoints(th);
+      ribbonPts = buildRibbon(th);
+      ornPts = buildOrnaments(th);
+      dustPts = buildDust(th);
+      groundPts = buildGround(th);
+    }
+
+    function resize(force) {
+      var dpr = Math.min(window.devicePixelRatio || 1, dprCap());
+      var w = Math.round(window.innerWidth * dpr), h = Math.round(window.innerHeight * dpr);
+      if (force || canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+        sizeTargets(w, h);
+      }
+      projM = perspective(FOV, w / h, 0.1, 60);
+      pxScale = h * 0.5 * (1 / Math.tan(FOV / 2));
+      // 取景按实测排版解相机：树顶星（y=2.82）完整落在轮换祝福条下方，
+      // 地面（y=-2.36）落在按钮行上方；竖屏再按树身宽度兜底不裁树
+      var W = window.innerWidth, H = window.innerHeight;
+      var topEl = document.querySelector('.top');
+      var topBottom = topEl ? topEl.getBoundingClientRect().bottom : H * 0.22;
+      var starY = topBottom + 40;
+      var bottomPad = parseFloat(getComputedStyle(document.documentElement)
+        .getPropertyValue('--bottom-padding')) || 0;
+      var groundY = H - Math.max(126, bottomPad + 92);
+      if (groundY - starY < H * 0.34) groundY = starY + H * 0.34;
+      var f = 1 / Math.tan(FOV / 2);
+      var sNdc = 1 - 2 * starY / H, gNdc = 1 - 2 * groundY / H;
+      var distFit = f * (2.82 + 2.36) / (sNdc - gNdc);
+      var need = 2.22 / (Math.tan(FOV / 2) * (w / h));
+      camBase = clamp(Math.max(9.2, need, distFit), 9.2, 16);
+      camYBase = 2.82 - sNdc * camBase / f;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+
+    /* ---------------- 烟花（散开时燃放，节制一轮） ---------------- */
+    var FW_N = 260;
+    var fwPos = new Float32Array(FW_N * 3), fwVel = new Float32Array(FW_N * 3);
+    var fwCol = new Float32Array(FW_N * 3), fwSize = new Float32Array(FW_N), fwPh = new Float32Array(FW_N);
+    var fwPts = null, fwLife = 0;
+    function launchFireworks() {
+      if (reducedMotion) return;
+      var cx = rnd(-1.6, 1.6), cy = rnd(2.2, 3.1);
+      var palette = [[1.2,0.75,0.3],[1.2,0.4,0.45],[0.6,0.8,1.2],[0.7,1.1,0.6],[1.1,0.65,1.0]];
+      for (var i = 0; i < FW_N; i++) {
+        var th = Math.random() * TAU, ph2 = Math.acos(Math.random() * 2 - 1), sp = rnd(0.7, 1.9);
+        fwPos[i*3] = cx; fwPos[i*3+1] = cy; fwPos[i*3+2] = rnd(-0.6, 0.4);
+        fwVel[i*3] = Math.sin(ph2) * Math.cos(th) * sp;
+        fwVel[i*3+1] = Math.cos(ph2) * sp;
+        fwVel[i*3+2] = Math.sin(ph2) * Math.sin(th) * sp * 0.5;
+        var c = palette[i % palette.length], b = rnd(0.7, 1.15);
+        fwCol[i*3] = c[0]*b; fwCol[i*3+1] = c[1]*b; fwCol[i*3+2] = c[2]*b;
+        fwSize[i] = rnd(0.035, 0.07); fwPh[i] = Math.random();
+      }
+      if (!fwPts) fwPts = makePoints({ tree: fwPos, neb: fwPos, col: fwCol, size: fwSize, ph: fwPh });
+      else {
+        gl.bindBuffer(gl.ARRAY_BUFFER, fwPts.col.b); gl.bufferData(gl.ARRAY_BUFFER, fwCol, gl.DYNAMIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, fwPts.size.b); gl.bufferData(gl.ARRAY_BUFFER, fwSize, gl.DYNAMIC_DRAW);
+      }
+      fwLife = 1;
+    }
+    function updateFireworks(dt) {
+      if (fwLife <= 0 || !fwPts) return;
+      fwLife -= dt / 1.9;
+      for (var i = 0; i < FW_N; i++) {
+        fwVel[i*3+1] -= 0.55 * dt;
+        fwVel[i*3] *= (1 - 0.7 * dt); fwVel[i*3+1] *= (1 - 0.35 * dt); fwVel[i*3+2] *= (1 - 0.7 * dt);
+        fwPos[i*3] += fwVel[i*3] * dt; fwPos[i*3+1] += fwVel[i*3+1] * dt; fwPos[i*3+2] += fwVel[i*3+2] * dt;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, fwPts.tree.b); gl.bufferData(gl.ARRAY_BUFFER, fwPos, gl.DYNAMIC_DRAW);
+      gl.bindBuffer(gl.ARRAY_BUFFER, fwPts.neb.b); gl.bufferData(gl.ARRAY_BUFFER, fwPos, gl.DYNAMIC_DRAW);
+    }
+
+    /* ---------------- render ---------------- */
+    function renderScene() {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, sceneT.fb);
+      gl.viewport(0, 0, sceneT.w, sceneT.h);
+      // sky
+      gl.disable(gl.BLEND);
+      gl.useProgram(skyProg);
+      gl.uniform1f(skyU.uT, timeNow);
+      gl.uniform1f(skyU.uSilver, silver);
+      drawQuad(quadA.sky);
+      // additive particles（礼盒之后再画，免得粒子叠加把礼盒洗成半透明）
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      drawPoints(groundPts, 0, 0.85, 1, rot, { count: qTier >= 3 ? 1900 : (qTier >= 2 ? 2800 : 0) });
+      drawPoints(dustPts, 0, 0.46, 1, rot, { count: qTier >= 2 ? 700 : 0 });
+      /* 手势开且已降到 2 档时树粒子再让三成，主线程保采样 */
+      drawPoints(treePts, 0, 0.94 + beatLevel * 0.22, mixCur, rot,
+        { heart: heartCur, count: (Gesture.on && qTier >= 2) ? Math.floor(treePts.n * 0.7) : 0 });
+      drawPoints(ribbonPts, 0.35, 0.95, mixCur, rot, { heart: heartCur, spark: 0.18 });
+      drawPoints(berryPts, 0.55, 1.0, mixCur, rot, { heart: heartCur });
+      drawPoints(ornPts, 1, 1.0, mixCur, rot, { heart: heartCur, spark: 0.45 });
+      // gift boxes：实心不透明 + 深度测试，面与面、丝带与盒身正确遮挡
+      gl.useProgram(meshProg);
+      gl.uniformMatrix4fv(meshU.uProj, false, projM);
+      gl.uniformMatrix4fv(meshU.uView, false, viewM);
+      bindCube();
+      gl.clearDepth(1);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(false);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      GIFTS.forEach(function (g) { drawGiftShadow(g, rot); });
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      GIFTS.forEach(function (g) { drawGift(g, rot); });
+      gl.disable(gl.DEPTH_TEST);
+      unbindCube();
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE);
+      drawPoints(starPts, 0.4, 1.0, mixCur, rot, { heart: heartCur, spark: 1.3 + beatLevel, sizeMul: 1.2 + 0.09 * Math.sin(timeNow * 2.2) + beatLevel * 0.55 + starPulse * 0.8 });
+      if (fwLife > 0 && fwPts) drawPoints(fwPts, 0.3, Math.max(0, Math.min(1, fwLife)) * 0.95, 1, 0, { spark: 0.3 });
+      drawSnow(snowPts, 0.85, qTier >= 3 ? 160 : (qTier >= 2 ? 330 : (qTier >= 1 ? 500 : 0)));
+      drawSnow(flakePts, 0.18, qTier >= 2 ? 10 : 0);
+      drawMeteor();
+      gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+    function postProcess() {
+      if (qTier >= 3) {
+        // 低端机直接合成（保留色调映射），跳过辉光两遍
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(compProg);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, sceneT.tex);
+        gl.uniform1i(compU.uScene, 0);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, bloomA.tex);
+        gl.uniform1i(compU.uBloom, 1);
+        gl.uniform1f(compU.uStrength, 0);
+        drawQuad(quadA.comp);
+        gl.activeTexture(gl.TEXTURE0);
+        return;
+      }
+      // bright pass -> bloomA
+      gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fb);
+      gl.viewport(0, 0, bloomA.w, bloomA.h);
+      gl.useProgram(brightProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sceneT.tex);
+      gl.uniform1i(brightU.uTex, 0);
+      drawQuad(quadA.bright);
+      // blur H -> bloomB, blur V -> bloomA (one round only, keeps the tree crisp)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, bloomB.fb);
+      gl.useProgram(blurProg);
+      gl.bindTexture(gl.TEXTURE_2D, bloomA.tex);
+      gl.uniform1i(blurU.uTex, 0);
+      gl.uniform2f(blurU.uDir, 1.6 / bloomA.w, 0);
+      drawQuad(quadA.blur);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, bloomA.fb);
+      gl.bindTexture(gl.TEXTURE_2D, bloomB.tex);
+      gl.uniform2f(blurU.uDir, 0, 1.6 / bloomA.h);
+      drawQuad(quadA.blur);
+      // composite to screen
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(compProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, sceneT.tex);
+      gl.uniform1i(compU.uScene, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, bloomA.tex);
+      gl.uniform1i(compU.uBloom, 1);
+      gl.uniform1f(compU.uStrength, 0.46);
+      drawQuad(quadA.comp);
+      gl.activeTexture(gl.TEXTURE0);
+    }
+
+    /* ---------------- photo orbit (DOM) ---------------- */
+    var orbitEl = document.getElementById('orbit');
+    var frameEl = document.getElementById('frame');
+    var photos = []; // {src, el}
+    var MAX_PHOTOS = 6;
+    var photoYPattern = [-0.95, -0.05, -1.35, 0.35, -0.65, 0.05];
+    function project(x, y, z) {
+      var mvx = x - camX, mvy = y - camY, mvz = z - camDist;
+      var w = -mvz;
+      var f = 1 / Math.tan(FOV / 2);
+      var aspect = canvas.width / canvas.height;
+      var ndcX = (mvx * f / aspect) / w;
+      var ndcY = (mvy * f) / w;
+      return {
+        x: (ndcX * 0.5 + 0.5) * window.innerWidth,
+        y: (0.5 - ndcY * 0.5) * window.innerHeight,
+        hPx: 1.15 * f * (window.innerHeight * 0.5) / w,
+        w: w
+      };
+    }
+    function layoutPhotos() {
+      var n = photos.length;
+      if (!n) return;
+      var R = (window.innerWidth / window.innerHeight) < 0.8 ? 2.0 : 3.05;
+      for (var i = 0; i < n; i++) {
+        var a = rot + i * (TAU / n);
+        var x = Math.sin(a) * R, z = Math.cos(a) * R;
+        var y = photoYPattern[i % photoYPattern.length];
+        var p = project(x, y, z);
+        var facing = Math.cos(a); // 1 = front, -1 = back
+        var persp = p.hPx / 190; // ~1 at front distance
+        var scale = clamp(persp, 0.3, 1.3) * (0.62 + 0.30 * facing);
+        var widthF = 0.22 + 0.78 * Math.abs(facing);
+        var op = 0.38 + 0.62 * clamp(facing * 0.5 + 0.5, 0, 1);
+        var el = photos[i].el;
+        el.style.transform =
+          'translate3d(' + p.x.toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) translate(-50%,-50%) scale(' +
+          scale.toFixed(3) + ') scaleX(' + widthF.toFixed(3) + ')';
+        el.style.opacity = op.toFixed(2);
+        var zi = 10 + Math.round((1 - (p.w - 5.5) / 6) * 10);
+        el.style.zIndex = String(zi);
+        // 几何存下来，录视频/海报合成时直接用，不再每帧读布局
+        photos[i]._x = p.x; photos[i]._y = p.y; photos[i]._op = op; photos[i]._z = zi;
+        photos[i]._w = 106 * scale * widthF; photos[i]._h = 132.5 * scale;
+      }
+    }
+    function renderPhotos() {
+      orbitEl.innerHTML = '';
+      photos.forEach(function (ph, i) {
+        var d = document.createElement('div');
+        d.className = 'photo';
+        var img = document.createElement('img');
+        img.src = ph.src;
+        img.alt = '圣诞照片 ' + (i + 1);
+        var cap = document.createElement('div');
+        cap.className = 'cap';
+        cap.textContent = 'Merry Christmas';
+        d.appendChild(img);
+        d.appendChild(cap);
+        d.addEventListener('click', function (ev) {
+          if (dragMoved || ph._longPressed) { ph._longPressed = false; return; }
+          ev.stopPropagation();
+          openLightbox(ph.src);
+        });
+        var pressTimer = null, pressX = 0, pressY = 0;
+        d.addEventListener('pointerdown', function (ev) {
+          pressX = ev.clientX; pressY = ev.clientY;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(function () {
+            ph._longPressed = true;
+            removePhoto(ph);
+            toast('这张照片下树啦');
+          }, 560);
+        });
+        ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (evn) {
+          d.addEventListener(evn, function () { clearTimeout(pressTimer); });
+        });
+        d.addEventListener('pointermove', function (ev) {
+          if (Math.hypot(ev.clientX - pressX, ev.clientY - pressY) > 12) clearTimeout(pressTimer);
+        });
+        orbitEl.appendChild(d);
+        ph.el = d;
+      });
+      frameEl.classList.toggle('hidden', photos.length > 0);
+      document.body.classList.toggle('has-photos', photos.length > 0);
+      layoutPhotos();
+    }
+    function removePhoto(ph) {
+      var i = photos.indexOf(ph);
+      if (i >= 0) { photos.splice(i, 1); renderPhotos(); }
+    }
+    function addPhotoSrc(src) {
+      if (photos.length >= MAX_PHOTOS) {
+        photos.shift();
+        toast('照片满啦，最早的一张先下树');
+      }
+      photos.push({ src: src, el: null });
+      renderPhotos();
+    }
+
+    /* ---------------- toast & lightbox ---------------- */
+    var toastEl = document.getElementById('toast');
+    var toastTimer = null;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1900);
+    }
+    var lightbox = document.getElementById('lightbox');
+    var lightImg = document.getElementById('lightImg');
+    var lightSrc = null;
+    function openLightbox(src) {
+      lightSrc = src;
+      lightImg.src = src;
+      lightbox.classList.add('open');
+    }
+    lightbox.addEventListener('click', function () { lightbox.classList.remove('open'); });
+    document.getElementById('lbDelete').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      for (var i = 0; i < photos.length; i++) {
+        if (photos[i].src === lightSrc) { removePhoto(photos[i]); break; }
+      }
+      lightbox.classList.remove('open');
+      toast('这张照片下树啦');
+    });
+    document.getElementById('lbClear').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      photos = [];
+      renderPhotos();
+      lightbox.classList.remove('open');
+      toast('照片都收好啦，可以重新放');
+    });
+
+    /* ---------------- 底部两行字：平时隐藏，需要时拉出来 ---------------- */
+    var bottomEl = document.getElementById('bottomBar');
+    var footTextEl = document.getElementById('footText');
+    var footHideTimer = null;
+    function showFootText(ms) {
+      bottomEl.classList.add('show-text');
+      footTextEl.setAttribute('aria-hidden', 'false');
+      clearTimeout(footHideTimer);
+      footHideTimer = setTimeout(hideFootText, ms || 3600);
+    }
+    function hideFootText() {
+      bottomEl.classList.remove('show-text');
+      footTextEl.setAttribute('aria-hidden', 'true');
+    }
+    // 操作底部按钮栏（点添加照片、散开等）时拉出来，停手几秒后自动收回
+    var barEl = bottomEl.querySelector('.bar');
+    barEl.addEventListener('pointerdown', function () { showFootText(); });
+    barEl.addEventListener('pointerenter', function () { showFootText(); });
+    barEl.addEventListener('focusin', function () { showFootText(); });
+    // 点中间的空相框（也是加照片入口）时同样拉出来
+    frameEl.addEventListener('pointerdown', function () { showFootText(); });
+
+    /* ---------------- file input ---------------- */
+    var fileInput = document.getElementById('fileInput');
+    // 打开系统选图时先把两行字拉出来，选完回来再多停留一会儿
+    fileInput.addEventListener('click', function () { showFootText(6000); });
+    function addPhotoFiles(files) {
+      var imgs = files.filter(function (f) { return /^image\//.test(f.type); }).slice(0, MAX_PHOTOS);
+      if (!imgs.length) return;
+      showFootText(5000);
+      var added = 0;
+      imgs.forEach(function (file) {
+        function done(source, w, h, cleanup) {
+          var maxDim = 720;
+          var sc = Math.min(1, maxDim / Math.max(w, h));
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(w * sc)); cv.height = Math.max(1, Math.round(h * sc));
+          cv.getContext('2d').drawImage(source, 0, 0, cv.width, cv.height);
+          if (cleanup) cleanup();
+          added++;
+          addPhotoSrc(cv.toDataURL('image/jpeg', 0.85));
+          if (added === 1) toast('照片上树啦');
+        }
+        // 优先用 createImageBitmap 按 EXIF 方向摆正竖拍照片，旧浏览器走原路
+        if (window.createImageBitmap) {
+          createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+            done(bmp, bmp.width, bmp.height, function () { if (bmp.close) bmp.close(); });
+          }).catch(function () { viaImg(); });
+        } else viaImg();
+        function viaImg() {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () { done(img, img.width, img.height, function () { URL.revokeObjectURL(url); }); };
+          img.onerror = function () { URL.revokeObjectURL(url); };
+          img.src = url;
+        }
+      });
+    }
+    fileInput.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(fileInput.files || []);
+      fileInput.value = '';
+      addPhotoFiles(files);
+    });
+    /* 桌面拖拽：图片上树、音频换歌 */
+    ['dragenter', 'dragover'].forEach(function (evn) {
+      document.addEventListener(evn, function (e) { e.preventDefault(); });
+    });
+    document.addEventListener('drop', function (e) {
+      e.preventDefault();
+      var files = Array.prototype.slice.call((e.dataTransfer && e.dataTransfer.files) || []);
+      if (!files.length) return;
+      var audio = files.filter(function (f) { return /^audio\//.test(f.type); })[0];
+      if (audio && window.__setUploadSong) window.__setUploadSong(audio);
+      addPhotoFiles(files);
+    });
+
+    /* ---------------- drag to rotate ---------------- */
+    var dragMoved = false, dragX = 0, dragVel = 0;
+    var stage = document.body;
+    var activePtrs = {}, pinchDist = 0, downX = 0, downY = 0, downT = 0;
+    stage.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('.bar') || e.target.closest('#frame') || e.target.closest('#lightbox') ||
+          e.target.closest('#musicPanel') || e.target.closest('#saveSheet') || e.target.closest('#gestureBox')) return;
+      activePtrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(activePtrs);
+      if (ids.length === 2) {
+        var a = activePtrs[ids[0]], b = activePtrs[ids[1]];
+        pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+        dragging = false;
+        return;
+      }
+      dragging = true; dragMoved = false; dragX = e.clientX; dragVel = 0;
+      downX = e.clientX; downY = e.clientY; downT = performance.now();
+      lastInteract = timeNow;
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (activePtrs[e.pointerId]) activePtrs[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(activePtrs);
+      if (ids.length === 2 && pinchDist > 0) {
+        var a = activePtrs[ids[0]], b = activePtrs[ids[1]];
+        var nd = Math.hypot(a.x - b.x, a.y - b.y);
+        if (nd > 0) zoomMul = clamp(zoomMul * (pinchDist / nd), 0.62, 1.35);
+        pinchDist = nd;
+        dragMoved = true;
+        lastInteract = timeNow;
+        return;
+      }
+      if (!dragging) return;
+      var dx = e.clientX - dragX;
+      if (Math.abs(dx) > 2) dragMoved = true;
+      dragX = e.clientX;
+      var dA = dx * 0.008;
+      rot += dA;
+      dragVel = dA * 60;
+      lastInteract = timeNow;
+    });
+    function endDrag(e) {
+      if (e && e.pointerId !== undefined) delete activePtrs[e.pointerId];
+      if (Object.keys(activePtrs).length < 2) pinchDist = 0;
+      // 轻点树顶星：弹一声八音 + 星芒涟漪（借鉴点星弹奏思路）
+      if (e && e.type === 'pointerup' && !dragMoved && performance.now() - downT < 350 &&
+          Math.hypot(e.clientX - downX, e.clientY - downY) < 8 &&
+          !e.target.closest('.bar') && !e.target.closest('#frame') && !e.target.closest('.photo')) {
+        var sp = project(0, 2.82, 0);
+        if (Math.hypot(e.clientX - sp.x, e.clientY - sp.y) < 76) chimeStar(sp.x, sp.y);
+      }
+      if (dragging) { rotVel = clamp(dragVel, -2.2, 2.2); }
+      dragging = false;
+      setTimeout(function () { dragMoved = false; }, 60);
+    }
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    var CHIME_NOTES = [72, 74, 76, 79, 81, 84, 86, 88];
+    var chimeIdx = 0;
+    function chimeStar(x, y) {
+      starPulse = 1;
+      var ring = document.createElement('div');
+      ring.className = 'star-ripple';
+      ring.style.left = x + 'px'; ring.style.top = y + 'px';
+      document.body.appendChild(ring);
+      setTimeout(function () { ring.remove(); }, 1150);
+      try {
+        Music.ensure();
+        if (Music.ctx.state !== 'running' && !Player.playing) Music.ctx.resume();
+        if (!Player.playing) {
+          Music.master.gain.cancelScheduledValues(Music.ctx.currentTime);
+          Music.master.gain.setTargetAtTime(0.85, Music.ctx.currentTime, 0.05);
+        }
+        Music.piano(CHIME_NOTES[chimeIdx++ % CHIME_NOTES.length], Music.ctx.currentTime + 0.01, 0.5);
+        Music.piano(96, Music.ctx.currentTime + 0.01, 0.12);
+      } catch (err) {}
+    }
+
+    /* 开场演示与提示：任何触摸/点击立即交还控制，提示随之淡出 */
+    var introHintEl = document.getElementById('introHint');
+    function hideIntroHint() { if (introHintEl) introHintEl.classList.remove('show'); hintHideAt = -1; }
+    function cancelIntro(e) {
+      hideIntroHint();
+      if (!intro.active) return;
+      intro.active = false;
+      var onScatterBtn = e && e.target && e.target.closest && e.target.closest('#btnScatter');
+      if (scattered && !onScatterBtn) setScattered(false, true);
+    }
+    document.addEventListener('pointerdown', cancelIntro, true);
+    document.addEventListener('keydown', cancelIntro, true);
+
+    /* ---------------- scatter / theme buttons ---------------- */
+    var btnScatter = document.getElementById('btnScatter');
+    function setScattered(v, silent) {
+      if (scattered === v) return;
+      scattered = v;
+      mixTarget = scattered ? 0.06 : 1;
+      btnScatter.textContent = scattered ? '聚合' : '散开';
+      btnScatter.classList.toggle('on', scattered);
+      btnScatter.setAttribute('aria-pressed', String(scattered));
+      if (scattered && !silent) { launchFireworks(); toast('愿好事如星光，落满你的新一年'); }
+    }
+    btnScatter.addEventListener('click', function () { setScattered(!scattered); });
+    var btnTheme = document.getElementById('btnTheme');
+    btnTheme.addEventListener('click', function () {
+      themeIdx = (themeIdx + 1) % THEMES.length;
+      silverTarget = THEMES[themeIdx].silver;
+      btnTheme.textContent = THEMES[(themeIdx + 1) % THEMES.length].name;
+      btnTheme.classList.toggle('on', themeIdx !== 0);
+      rebuildTheme();
+      toast('换上' + THEMES[themeIdx].name + '啦');
+    });
+
+    /* ---------------- blessings & countdown ---------------- */
+    var SHORTS = [
+      '愿你被这个世界温柔以待',
+      '好事，正在悄悄派送中',
+      '天冷了，记得把自己裹暖和',
+      '愿你的眼睛里，一直有光',
+      '下一年的好运，先替你存好啦'
+    ];
+    var blessEl = document.getElementById('blessRotate');
+    var blessIdx = 0;
+    setInterval(function () {
+      blessEl.style.opacity = '0';
+      setTimeout(function () {
+        blessIdx = (blessIdx + 1) % SHORTS.length;
+        blessEl.textContent = SHORTS[blessIdx];
+        blessEl.style.opacity = '1';
+      }, 700);
+    }, 4600);
+    (function countdown() {
+      var el = document.getElementById('countdown');
+      var now = new Date();
+      var xmas = new Date(now.getFullYear(), 11, 25);
+      var start = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+      var end = new Date(now.getFullYear(), 11, 26, 0, 0, 0);
+      if (now >= start && now < end) { el.textContent = '圣诞快乐 · 就是今天'; return; }
+      if (now > xmas) xmas = new Date(now.getFullYear() + 1, 11, 25);
+      var days = Math.ceil((xmas - now) / 86400000);
+      el.textContent = '距圣诞节还有 ' + days + ' 天';
+    })();
+
+    /* ============================================================
+       音乐 — 点底部「音乐」按钮弹出选歌面板：
+       · 钢琴抒情版（默认）：按参考视频原曲的钢琴骨架重构（C 大调 · 78 BPM），
+         前奏轻声进来 → 主歌琶音渐强 → 副歌推满 → 尾声回落，循环到底。
+       · 另有《铃儿响叮当》《圣诞祝福歌》《平安夜》三首圣诞歌，都是页面
+         用同一套钢琴音色自己合成演奏的，不外链、不用联网。
+       · 还能上传自己的歌：手机里的音频文件只在本机播放，不经过任何
+         服务器；它和内置歌走同一条音乐总线（master → streamDest），
+         所以保存视频录到的就是当前选中的这首。
+       总开关一点全停；换歌时旧的立刻停、新选的接着放。
+       排程只提前 0.25 秒；停的时候停掉全部正在响的音源 + 主音量拉零。
+       ============================================================ */
+    var Music = {
+      ctx: null, master: null, bus: null, timer: null, playing: false,
+      streamDest: null,
+      t0: 0, ei: 0, beatDur: 60 / 78, voices: new Set(),
+      events: null, totalBeats: 0,
+      // 每小节：{ b: 低音 midi, t: 和弦音 [midi...], m: 旋律 [[拍位, midi, 时值]...] }
+      sections: [
+        { pat: 'sparse', melV: 0.34, dbl: false, from: 0.9, to: 0.9, bars: [
+          { b: 48, t: [60, 64, 67], m: [[0, 76, 2], [2, 72, 1], [3, 74, 1]] },
+          { b: 47, t: [59, 62, 67], m: [[0, 71, 2], [2, 74, 2]] },
+          { b: 45, t: [57, 60, 64], m: [[0, 76, 1.5], [1.5, 72, 0.5], [2, 69, 2]] },
+          { b: 40, t: [55, 59, 64], m: [[0, 71, 3], [3, 67, 1]] }
+        ] },
+        { pat: 'arp', melV: 0.46, dbl: false, from: 0.85, to: 1.1, bars: [
+          { b: 48, t: [60, 64, 67], m: [[0, 72, 1], [1, 74, 1], [2, 76, 1.5], [3.5, 74, 0.5]] },
+          { b: 47, t: [59, 62, 67], m: [[0, 71, 2], [2, 67, 1], [3, 69, 1]] },
+          { b: 45, t: [57, 60, 64], m: [[0, 69, 1.5], [1.5, 72, 0.5], [2, 76, 2]] },
+          { b: 40, t: [55, 59, 64], m: [[0, 74, 1], [1, 71, 1], [2, 67, 2]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 69, 1], [1, 72, 1], [2, 77, 1.5], [3.5, 76, 0.5]] },
+          { b: 40, t: [60, 64, 67], m: [[0, 76, 2], [2, 74, 1], [3, 72, 1]] },
+          { b: 38, t: [57, 62, 65], m: [[0, 74, 1.5], [1.5, 72, 0.5], [2, 69, 2]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 71, 3], [3, 74, 1]] }
+        ] },
+        { pat: 'full', melV: 0.60, dbl: true, from: 1.15, to: 1.15, bars: [
+          { b: 41, t: [57, 60, 65], m: [[0, 77, 1], [1, 76, 1], [2, 81, 2]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 79, 1.5], [1.5, 76, 0.5], [2, 74, 2]] },
+          { b: 40, t: [55, 59, 64], m: [[0, 76, 1], [1, 79, 1], [2, 83, 2]] },
+          { b: 45, t: [57, 60, 64], m: [[0, 81, 3], [3, 79, 1]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 77, 1], [1, 81, 1], [2, 84, 2]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 83, 1.5], [1.5, 81, 0.5], [2, 79, 2]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 76, 2], [2, 72, 2]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 76, 4]] }
+        ] },
+        { pat: 'sparse', melV: 0.30, dbl: false, from: 0.85, to: 0.85, bars: [
+          { b: 48, t: [60, 64, 67], m: [[0, 74, 1], [1, 72, 1], [2, 69, 2]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 72, 4]] }
+        ] }
+      ],
+      build: function () {
+        var evs = [], beat = 0;
+        this.tracks[this.trackId].sections.forEach(function (sec) {
+          var nb = sec.bars.length;
+          var bpb = sec.bpb || 4;
+          sec.bars.forEach(function (bar, bi) {
+            var f = nb > 1 ? sec.from + (sec.to - sec.from) * (bi / (nb - 1)) : sec.from;
+            function add(off, midi, v) { evs.push({ b: beat + off, m: midi, v: v * f }); }
+            if (sec.pat === 'sparse') {
+              add(0, bar.b, 0.30);
+              add(0, bar.t[1], 0.07); add(0, bar.t[2], 0.06);
+              add(bpb / 2, bar.t[1], 0.06);
+            } else if (sec.pat === 'arp') {
+              add(0, bar.b, 0.32);
+              add(bpb / 2, bar.b + 7, 0.20);
+              var pat = [0, 1, 2, 1, 0, 1, 2, 1];
+              for (var k = 0; k < bpb * 2; k++) add(k * 0.5, bar.t[pat[k % 8]], 0.105);
+            } else { // full：副歌推满
+              add(0, bar.b, 0.48);
+              add(bpb / 2, bar.b + 7, 0.36);
+              bar.t.forEach(function (tm) { add(0, tm, 0.17); add(bpb / 2, tm, 0.15); });
+            }
+            bar.m.forEach(function (n) {
+              add(n[0], n[1], sec.melV);
+              if (sec.dbl) add(n[0], n[1] + 12, sec.melV * 0.5);
+            });
+            beat += bpb;
+          });
+        });
+        evs.sort(function (a, b2) { return a.b - b2.b; });
+        this.events = evs;
+        this.totalBeats = beat;
+      },
+      ensure: function () {
+        if (this.ctx) return;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AC();
+        var comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -20; comp.ratio.value = 4;
+        comp.connect(this.ctx.destination);
+        // 录视频时把音乐一并录进去的出口（和喇叭里听到的同一路声音）
+        try {
+          this.streamDest = this.ctx.createMediaStreamDestination();
+          comp.connect(this.streamDest);
+        } catch (e) { this.streamDest = null; }
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0;
+        this.master.connect(comp);
+        // 节拍分析：低频能量驱动树顶星脉动（合成曲与上传歌都走 master）
+        try {
+          this.analyser = this.ctx.createAnalyser();
+          this.analyser.fftSize = 256;
+          this.analyser.smoothingTimeConstant = 0.72;
+          this.master.connect(this.analyser);
+          this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+        } catch (e) { this.analyser = null; }
+        // 钢琴总线：干声直达 + 一点大厅混响，声音才有厚度
+        this.bus = this.ctx.createGain();
+        this.bus.connect(this.master);
+        var conv = this.ctx.createConvolver();
+        conv.buffer = this.impulse(1.9, 2.6);
+        var wet = this.ctx.createGain();
+        wet.gain.value = 0.22;
+        this.bus.connect(conv);
+        conv.connect(wet);
+        wet.connect(this.master);
+        this.build();
+      },
+      impulse: function (dur, decay) {
+        var rate = this.ctx.sampleRate, len = Math.floor(rate * dur);
+        var buf = this.ctx.createBuffer(2, len, rate);
+        for (var ch = 0; ch < 2; ch++) {
+          var d = buf.getChannelData(ch);
+          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+        return buf;
+      },
+      freq: function (m) { return 440 * Math.pow(2, (m - 69) / 12); },
+      // 钢琴音色：基音 + 泛音列，高泛音衰减快、低音余韵长，像真琴那样由亮转暖
+      piano: function (midi, t, vel) {
+        if (!midi || vel <= 0) return;
+        var ctx = this.ctx, self = this;
+        var f = this.freq(midi);
+        var tau = clamp(0.55 + 0.55 * Math.pow(2, (57 - midi) / 12), 0.45, 2.4);
+        var parts = [
+          { m: 1, g: 1.00, k: 1.00 }, { m: 2, g: 0.46, k: 0.62 },
+          { m: 3, g: 0.24, k: 0.38 }, { m: 4, g: 0.11, k: 0.22 },
+          { m: 5, g: 0.05, k: 0.12 }
+        ];
+        parts.forEach(function (p) {
+          var o = ctx.createOscillator();
+          o.type = 'sine';
+          o.frequency.value = f * p.m;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(Math.max(vel * p.g, 0.0002), t + 0.005);
+          g.gain.setTargetAtTime(0.0001, t + 0.005, tau * p.k);
+          o.connect(g); g.connect(self.bus);
+          self.voices.add(o);
+          o.onended = function () { self.voices.delete(o); };
+          o.start(t);
+          o.stop(t + tau * p.k * 6 + 0.3);
+        });
+      },
+      pump: function () {
+        /* AudioContext 被自动播放政策挂起时不排程、不丢音符：
+           等真正 resume 成功后由 begin() 从头整齐开始 */
+        if (!this.playing || !this.events || !this.ctx || this.ctx.state !== 'running') return;
+        var now = this.ctx.currentTime;
+        var ahead = now + 0.25;
+        for (var guard = 0; guard < 96; guard++) {
+          var ev = this.events[this.ei];
+          var t = this.t0 + ev.b * this.beatDur;
+          if (t > ahead) break;
+          if (t >= now - 0.03) this.piano(ev.m, Math.max(t, now + 0.001), ev.v);
+          this.ei++;
+          if (this.ei >= this.events.length) {
+            this.ei = 0;
+            this.t0 += this.totalBeats * this.beatDur;
+          }
+        }
+      },
+      /* begin 只在 ctx 真正 running 时调用：从头排程，不空跑 */
+      begin: function () {
+        this.ensure();
+        var ctx = this.ctx;
+        if (ctx.state !== 'running') { this.playing = false; return false; }
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        this.wantPlay = false;
+        this.playing = true;
+        this.master.gain.cancelScheduledValues(ctx.currentTime);
+        this.master.gain.setTargetAtTime(0.85, ctx.currentTime, 0.3);
+        this.ei = 0;
+        this.t0 = ctx.currentTime + 0.06; // 前奏几乎立刻进来，响就从头听见
+        var self = this;
+        this.timer = setInterval(function () { self.pump(); }, 40);
+        this.pump();
+        return true;
+      },
+      start: function () {
+        this.ensure();
+        var ctx = this.ctx, self = this;
+        if (ctx.state === 'running') return this.begin();
+        /* 被政策拦住：只请求 resume，成功后才从头开始，绝不先排程 */
+        this.wantPlay = true;
+        var p = null;
+        try { p = ctx.resume(); } catch (e) {}
+        var chk = function () {
+          if (ctx.state === 'running' && self.wantPlay) self.begin();
+        };
+        if (p && p.then) p.then(chk, chk);
+        return false;
+      },
+      stop: function () {
+        this.wantPlay = false;
+        this.playing = false;
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        if (!this.ctx) return;
+        var now = this.ctx.currentTime;
+        this.voices.forEach(function (o) { try { o.stop(now); } catch (e) {} });
+        this.voices.clear();
+        this.master.gain.cancelScheduledValues(now);
+        this.master.gain.setTargetAtTime(0, now, 0.03);
+      }
+    };
+    /* 曲目库：piano 用上面 sections 里那首（默认）；其余三首是传统圣诞歌，
+       同样按 { b 低音, t 和弦, m 旋律 } 的格式写谱、由钢琴音色合成。
+       bpb = 每小节拍数（平安夜 / 圣诞祝福歌是三拍子）。 */
+    Music.tracks = {
+      piano: { beat: 60 / 78, sections: Music.sections },
+      jingle: { beat: 60 / 100, sections: [
+        { pat: 'arp', melV: 0.50, dbl: false, from: 1, to: 1, bars: [
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 1], [1, 64, 1], [2, 64, 2]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 1], [1, 64, 1], [2, 64, 2]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 1], [1, 67, 1], [2, 60, 1], [3, 62, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 4]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 65, 1], [1, 65, 1], [2, 65, 1.5], [3.5, 65, 0.5]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 65, 1], [1, 64, 1], [2, 64, 1], [3, 64, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 1], [1, 62, 1], [2, 62, 1], [3, 64, 1]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 62, 2], [2, 67, 2]] }
+        ] },
+        { pat: 'full', melV: 0.56, dbl: true, from: 1, to: 1, bars: [
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 1], [1, 64, 1], [2, 64, 2]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 1], [1, 64, 1], [2, 64, 2]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 1], [1, 67, 1], [2, 60, 1], [3, 62, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 4]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 65, 1], [1, 65, 1], [2, 65, 1.5], [3.5, 65, 0.5]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 65, 1], [1, 64, 1], [2, 64, 1], [3, 64, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 67, 1], [1, 67, 1], [2, 65, 1], [3, 62, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 60, 4]] }
+        ] }
+      ] },
+      wish: { beat: 60 / 96, sections: [
+        { pat: 'arp', melV: 0.50, dbl: false, from: 1, to: 1, bpb: 3, bars: [
+          { b: 48, t: [60, 64, 67], m: [[0, 67, 1], [1, 72, 1.5], [2.5, 72, 0.5]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 74, 1], [1, 72, 1], [2, 71, 1]] },
+          { b: 38, t: [57, 62, 65], m: [[0, 69, 1], [1, 69, 1.5], [2.5, 69, 0.5]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 74, 1], [1, 76, 1], [2, 74, 0.5], [2.5, 72, 0.5]] },
+          { b: 40, t: [55, 59, 64], m: [[0, 71, 1], [1, 71, 1.5], [2.5, 71, 0.5]] },
+          { b: 45, t: [57, 60, 64], m: [[0, 76, 1], [1, 77, 1], [2, 76, 0.5], [2.5, 74, 0.5]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 74, 1], [1, 72, 1], [2, 71, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 72, 3]] }
+        ] },
+        { pat: 'full', melV: 0.56, dbl: true, from: 1, to: 1, bpb: 3, bars: [
+          { b: 48, t: [60, 64, 67], m: [[0, 67, 1], [1, 72, 1.5], [2.5, 72, 0.5]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 74, 1], [1, 72, 1], [2, 71, 1]] },
+          { b: 38, t: [57, 62, 65], m: [[0, 69, 1], [1, 69, 1.5], [2.5, 69, 0.5]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 74, 1], [1, 76, 1], [2, 74, 0.5], [2.5, 72, 0.5]] },
+          { b: 40, t: [55, 59, 64], m: [[0, 71, 1], [1, 71, 1.5], [2.5, 71, 0.5]] },
+          { b: 45, t: [57, 60, 64], m: [[0, 76, 1], [1, 77, 1], [2, 76, 0.5], [2.5, 74, 0.5]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 74, 1], [1, 72, 1], [2, 71, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 72, 3]] }
+        ] }
+      ] },
+      silent: { beat: 60 / 72, sections: [
+        { pat: 'sparse', melV: 0.42, dbl: false, from: 1, to: 1, bpb: 3, bars: [
+          { b: 48, t: [60, 64, 67], m: [[0, 67, 1.5], [1.5, 69, 0.5], [2, 67, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 3]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 67, 1.5], [1.5, 69, 0.5], [2, 67, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 3]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 74, 2], [2, 74, 1]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 71, 3]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 72, 2], [2, 72, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 67, 3]] }
+        ] },
+        { pat: 'arp', melV: 0.44, dbl: false, from: 1, to: 1, bpb: 3, bars: [
+          { b: 41, t: [57, 60, 65], m: [[0, 69, 2], [2, 69, 1]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 72, 1], [1, 71, 1], [2, 69, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 67, 1.5], [1.5, 69, 0.5], [2, 67, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 3]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 69, 2], [2, 69, 1]] },
+          { b: 41, t: [57, 60, 65], m: [[0, 72, 1], [1, 71, 1], [2, 69, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 67, 1.5], [1.5, 69, 0.5], [2, 67, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 3]] }
+        ] },
+        { pat: 'sparse', melV: 0.40, dbl: false, from: 1, to: 1, bpb: 3, bars: [
+          { b: 43, t: [59, 62, 67], m: [[0, 74, 2], [2, 74, 1]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 65, 1], [1, 62, 1], [2, 71, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 72, 2], [2, 72, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 64, 3]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 72, 1], [1, 67, 1], [2, 64, 1]] },
+          { b: 43, t: [59, 62, 67], m: [[0, 67, 1], [1, 65, 1], [2, 62, 1]] },
+          { b: 48, t: [60, 64, 67], m: [[0, 72, 3]] }
+        ] }
+      ] }
+    };
+    Music.trackId = 'piano';
+    Music.setTrack = function (id) {
+      if (!Music.tracks[id]) return;
+      Music.trackId = id;
+      Music.beatDur = Music.tracks[id].beat;
+      if (Music.ctx) Music.build();
+    };
+
+    /* ---------------- 选歌面板 & 播放总控 ---------------- */
+    var TRACK_INFO = {
+      piano: { name: '钢琴抒情版', short: '钢琴' },
+      jingle: { name: '铃儿响叮当', short: '叮当' },
+      wish: { name: '圣诞祝福歌', short: '祝愿' },
+      silent: { name: '平安夜', short: '平安夜' },
+      upload: { name: '我上传的歌', short: '我的歌' }
+    };
+    var btnMusic = document.getElementById('btnMusic');
+    var musicPanel = document.getElementById('musicPanel');
+    var mpMasterTxt = document.getElementById('mpMasterTxt');
+    var mpMasterSub = document.getElementById('mpMasterSub');
+    var uploadAudio = document.getElementById('uploadAudio');
+    var uploadSrcNode = null;
+    var uploadUrl = null;
+
+    var Player = {
+      source: 'piano',
+      playing: false,
+      userPaused: false,   // 用户手动暂停后，自动播放逻辑不许强行重开
+      pendingPlay: false,  // 已请求 resume、等 ctx 真正 running
+      setBtn: function () {
+        /* 按钮状态跟真实发声状态走：真响了才显示暂停态 */
+        if (this.playing) {
+          btnMusic.textContent = '❚❚ ' + TRACK_INFO[this.source].short;
+          btnMusic.classList.add('on');
+          btnMusic.classList.remove('pulse');
+          btnMusic.setAttribute('aria-pressed', 'true');
+          btnMusic.setAttribute('aria-label', '音乐播放中，点开可以换歌或暂停');
+        } else {
+          btnMusic.textContent = '♪ 音乐开';
+          btnMusic.classList.remove('on');
+          btnMusic.classList.add('pulse');
+          btnMusic.setAttribute('aria-pressed', 'false');
+          btnMusic.setAttribute('aria-label', '打开音乐');
+        }
+      },
+      refreshPanel: function () {
+        var rows = musicPanel.querySelectorAll('[data-track]');
+        for (var i = 0; i < rows.length; i++) {
+          rows[i].classList.toggle('sel', rows[i].getAttribute('data-track') === this.source);
+        }
+        document.getElementById('mpMaster').classList.toggle('sel', this.playing);
+        mpMasterTxt.textContent = this.playing ? '关闭音乐' : '打开音乐';
+        mpMasterSub.textContent = this.playing ? '点一下，正在放的全部停下来' : '放当前选的这首';
+      },
+      openPanel: function () { this.refreshPanel(); musicPanel.classList.add('open'); },
+      closePanel: function () { musicPanel.classList.remove('open'); },
+      halt: function () {
+        // 停掉一切正在发声的东西：合成乐谱停排程、上传的歌暂停
+        if (Music.playing) Music.stop();
+        try { uploadAudio.pause(); } catch (e) {}
+      },
+      play: function (opts) {
+        opts = opts || {};
+        if (opts.auto && this.userPaused) return; // 手动暂停过，自动逻辑不重开
+        if (!opts.auto) this.userPaused = false;
+        if (this.playing) return;
+        Music.ensure();
+        var ctx = Music.ctx, self = this;
+        if (!ctx) return;
+        hookAudioState(ctx);
+        var begin = function () {
+          if (self.playing || self.userPaused) return;
+          if (ctx.state !== 'running') { self.playing = false; self.setBtn(); self.refreshPanel(); updateMusicHint(); return; }
+          if (self.source === 'upload') {
+            if (Music.playing) Music.stop();
+            if (!uploadSrcNode) {
+              // 把上传的歌接进同一条音乐总线：喇叭和录视频的出口都走它
+              try {
+                uploadSrcNode = ctx.createMediaElementSource(uploadAudio);
+                uploadSrcNode.connect(Music.master);
+              } catch (e) { uploadSrcNode = null; }
+            }
+            Music.master.gain.cancelScheduledValues(ctx.currentTime);
+            Music.master.gain.setTargetAtTime(0.85, ctx.currentTime, 0.3);
+            self.playing = true;
+            var pr = null;
+            try { pr = uploadAudio.play(); } catch (e) {}
+            if (pr && pr.catch) pr.catch(function () {
+              if (self.source === 'upload') { self.playing = false; self.setBtn(); self.refreshPanel(); updateMusicHint(); }
+            });
+          } else {
+            try { uploadAudio.pause(); } catch (e) {}
+            Music.setTrack(self.source);
+            self.playing = Music.begin(); // ctx 已 running，从头整齐开始
+          }
+          self.setBtn();
+          self.refreshPanel();
+          updateMusicHint();
+          if (self.playing) disarmFirstTouch();
+        };
+        if (ctx.state === 'running') { begin(); return; }
+        /* ctx 被自动播放政策挂起（suspended / interrupted）：
+           只请求 resume，不排程、不假装在播；成功回调里才真正开始。
+           微信桥回调、首次触摸里走到这里，resume 才会被放行。 */
+        this.pendingPlay = true;
+        unlockAudio(ctx);
+        var p = null;
+        try { p = ctx.resume(); } catch (e) {}
+        var check = function () {
+          if (self.userPaused) { self.pendingPlay = false; return; }
+          if (ctx.state === 'running') { self.pendingPlay = false; begin(); }
+          else {
+            /* 仍被拦：保持未播状态，提示条写清点一下屏幕音乐就响，
+               首次触摸监听继续武装，下一次触摸再试 */
+            self.playing = false;
+            self.setBtn();
+            self.refreshPanel();
+            updateMusicHint();
+          }
+        };
+        if (p && p.then) p.then(check, check);
+        else setTimeout(check, 60);
+        this.setBtn();
+        this.refreshPanel();
+      },
+      stopAll: function () {
+        this.userPaused = true; // 手动暂停：自动播放/回前台都不许强行重开
+        this.pendingPlay = false;
+        disarmFirstTouch();
+        this.halt();
+        this.playing = false;
+        if (Music.ctx && Music.master) {
+          Music.master.gain.cancelScheduledValues(Music.ctx.currentTime);
+          Music.master.gain.setTargetAtTime(0, Music.ctx.currentTime, 0.03);
+        }
+        var self = this;
+        setTimeout(function () {
+          if (!self.playing && Music.ctx && Music.ctx.state === 'running') Music.ctx.suspend();
+        }, 260);
+        this.setBtn();
+        this.refreshPanel();
+        updateMusicHint();
+      },
+      select: function (id) {
+        this.source = id;
+        this.halt();
+        this.playing = false;
+        this.play();
+        this.closePanel();
+        if (id !== 'upload') toast('正在放：' + TRACK_INFO[id].name);
+      }
+    };
+    btnMusic.addEventListener('click', function () { Player.openPanel(); });
+    document.getElementById('mpClose').addEventListener('click', function () { Player.closePanel(); });
+    musicPanel.addEventListener('click', function (e) { if (e.target === musicPanel) Player.closePanel(); });
+    document.getElementById('mpMaster').addEventListener('click', function () {
+      if (Player.playing) Player.stopAll(); else Player.play();
+      Player.closePanel();
+    });
+    Array.prototype.forEach.call(musicPanel.querySelectorAll('[data-track]'), function (row) {
+      row.addEventListener('click', function () { Player.select(row.getAttribute('data-track')); });
+    });
+    var musicFileInput = document.getElementById('musicFileInput');
+    function setUploadSong(f) {
+      if (!f) return;
+      if (uploadUrl) URL.revokeObjectURL(uploadUrl);
+      uploadUrl = URL.createObjectURL(f);
+      uploadAudio.src = uploadUrl;
+      var nm = (f.name || '').replace(/\.[^.]+$/, '');
+      document.getElementById('mpUploadName').textContent = nm || '我上传的歌';
+      document.getElementById('mpUploadItem').hidden = false;
+      Player.select('upload');
+      toast('换上你选的歌啦');
+    }
+    window.__setUploadSong = setUploadSong;
+    musicFileInput.addEventListener('change', function () {
+      var f = musicFileInput.files && musicFileInput.files[0];
+      musicFileInput.value = '';
+      setUploadSong(f);
+    });
+
+    /* ============================================================
+       音乐自动播放（在浏览器/微信自动播放政策内做到极致，不绕政策）：
+       ① 页面加载即尝试启动默认音乐；
+       ② 微信内监听 WeixinJSBridgeReady，在桥回调里启动（微信允许此路
+          自动播放），并借 getNetworkType 回调再试一次；QQ / 支付宝等
+          内置浏览器同类桥事件一并尝试；
+       ③ 仍被拦时，首次任意触摸/点击/滑动页面任何位置立即开始播放
+          （不要求点音乐按钮），开场演示期间触摸交还控制的同时也启动；
+          提示条写清「点一下屏幕音乐就响」。
+       用户手动暂停后 userPaused 置位，以上三路全部不再强行重开。
+       ============================================================ */
+    var firstTouchArmed = false;
+    function unlockAudio(ctx) {
+      /* iOS/微信解锁惯例：手势或桥回调里播一帧静音采样，
+         帮 ctx 从 interrupted/suspended 真正转到 running */
+      try {
+        var b = ctx.createBuffer(1, 1, 22050);
+        var s = ctx.createBufferSource();
+        s.buffer = b;
+        s.connect(ctx.destination);
+        s.start(0);
+      } catch (e) {}
+    }
+    function hookAudioState(ctx) {
+      if (!ctx || ctx._xyStateHook) return;
+      ctx._xyStateHook = true;
+      ctx.onstatechange = function () {
+        if (ctx.state === 'running') {
+          if (Player.userPaused) return;
+          if (Player.pendingPlay) {
+            /* resume 迟到成功（如加载时请求、首次触摸后才放行）：
+               这时才从头开始，不丢音符 */
+            Player.pendingPlay = false;
+            Player.play({ auto: true });
+          } else if (Music.playing || (Player.source === 'upload' && !uploadAudio.paused)) {
+            Player.playing = true; // 系统中断后恢复，按钮同步回暂停态
+            Player.setBtn(); Player.refreshPanel(); updateMusicHint();
+          }
+        } else if (Player.playing && !document.hidden) {
+          /* 来电/系统打断等导致 ctx 停转：按钮如实回到未播状态 */
+          Player.playing = false;
+          Player.setBtn(); Player.refreshPanel(); updateMusicHint();
+        }
+      };
+    }
+    function updateMusicHint() {
+      var line = document.getElementById('musicHintLine');
+      var pending = !Player.playing && !Player.userPaused;
+      if (line) line.hidden = !pending;
+      if (pending) {
+        if (hintShown && introHintEl) introHintEl.classList.add('show');
+      } else if (Player.playing && hintShown && !intro.active) {
+        hideIntroHint();
+      }
+    }
+    function tryAutoplay() {
+      if (Player.playing || Player.userPaused || document.hidden) return;
+      Player.play({ auto: true });
+    }
+    function onFirstTouch(e) {
+      if (Player.playing || Player.userPaused) { disarmFirstTouch(); return; }
+      /* 选歌面板内的点按由面板自己的逻辑处理（打开/关闭/换歌），
+         不在这里抢先启动，避免和「关闭音乐」打架 */
+      var t = e && e.target;
+      if (t && t.closest && t.closest('#musicPanel')) return;
+      tryAutoplay();
+    }
+    function armFirstTouch() {
+      if (firstTouchArmed) return;
+      firstTouchArmed = true;
+      document.addEventListener('pointerdown', onFirstTouch, true);
+      document.addEventListener('touchstart', onFirstTouch, { capture: true, passive: true });
+      document.addEventListener('touchmove', onFirstTouch, { capture: true, passive: true });
+      document.addEventListener('mousedown', onFirstTouch, true);
+      document.addEventListener('keydown', onFirstTouch, true);
+    }
+    function disarmFirstTouch() {
+      if (!firstTouchArmed) return;
+      firstTouchArmed = false;
+      document.removeEventListener('pointerdown', onFirstTouch, true);
+      document.removeEventListener('touchstart', onFirstTouch, true);
+      document.removeEventListener('touchmove', onFirstTouch, true);
+      document.removeEventListener('mousedown', onFirstTouch, true);
+      document.removeEventListener('keydown', onFirstTouch, true);
+    }
+    (function initAutoplay() {
+      armFirstTouch();
+      updateMusicHint();
+      var bridgeTry = function () {
+        tryAutoplay();
+        /* 微信里再借一次桥回调启动音频（经典放行路子），失败静默 */
+        try {
+          if (window.WeixinJSBridge && window.WeixinJSBridge.invoke) {
+            window.WeixinJSBridge.invoke('getNetworkType', {}, function () { tryAutoplay(); });
+          }
+        } catch (e) {}
+      };
+      ['WeixinJSBridgeReady', 'AlipayJSBridgeReady', 'QQJSBridgeReady', 'onQQJSBridgeReady']
+        .forEach(function (ev) { document.addEventListener(ev, bridgeTry, false); });
+      if (window.WeixinJSBridge) bridgeTry(); // 桥已就绪（事件已错过）直接试
+      window.addEventListener('load', tryAutoplay);
+      tryAutoplay(); // ① 页面加载即尝试启动默认音乐
+      setTimeout(updateMusicHint, 700); // 被拦则提示条亮出「点一下屏幕音乐就响」
+    })();
+
+    /* ============================================================
+       保存视频 — 把当前画面录成一段视频文件下载。
+       画面不是只录 WebGL 的树：每帧把 树 + 绕树转的照片相框 +
+       顶部祝福字 + 底部祝福语 合成到一张离屏画布上，再混上正在
+       播放的音乐一起录，所以每换一批照片就能存出一条不同的视频。
+       格式优先 MP4（手机相册、微信能直接打开）：能用 WebCodecs 的
+       环境直接在页面里编码 H.264 + AAC 并合成 MP4 文件；实在不
+       支持才退回 MediaRecorder（可能录成 WebM，预览里会把话说清）；
+       连录制都不支持时，弹一句人话提示改用系统录屏。
+       ============================================================ */
+    var REC_SECONDS = 20;
+    var btnSave = document.getElementById('btnSave');
+    var btnSaveTxt = document.getElementById('btnSaveTxt');
+    var saveTip = document.getElementById('saveTip');
+    function showSaveTip() { saveTip.classList.add('open'); }
+    document.getElementById('saveTipOk').addEventListener('click', function () { saveTip.classList.remove('open'); });
+    saveTip.addEventListener('click', function (e) { if (e.target === saveTip) saveTip.classList.remove('open'); });
+
+    /* 录完先在页面里弹出预览播放器：点「下载视频」或长按视频都能存，
+       不再只靠自动下载（手机上自动下载常被拦、存下来还打不开） */
+    var pvEl = document.getElementById('videoPreview');
+    var pvVideo = document.getElementById('pvVideo');
+    var pvDownload = document.getElementById('pvDownload');
+    var pvWebm = document.getElementById('pvWebm');
+    var pvUrl = null;
+    function showVideoPreview(blob, type) {
+      if (pvUrl) URL.revokeObjectURL(pvUrl);
+      pvUrl = URL.createObjectURL(blob);
+      var isMp4 = type.indexOf('mp4') >= 0;
+      pvVideo.src = pvUrl;
+      pvDownload.href = pvUrl;
+      pvDownload.setAttribute('download', '小鱼的圣诞树.' + (isMp4 ? 'mp4' : 'webm'));
+      pvWebm.hidden = isMp4;
+      pvEl.classList.add('open');
+    }
+    function closeVideoPreview() {
+      pvEl.classList.remove('open');
+      try { pvVideo.pause(); } catch (e) {}
+    }
+    document.getElementById('pvClose').addEventListener('click', closeVideoPreview);
+    pvEl.addEventListener('click', function (e) { if (e.target === pvEl) closeVideoPreview(); });
+
+    var Recorder = {
+      active: false, finished: true, rec: null, chunks: [], mime: '',
+      comp: null, g: null, vstream: null, timer: null, left: 0, raf: 0,
+      pickMime: function () {
+        var mimes = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4',
+                     'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+        for (var i = 0; i < mimes.length; i++) {
+          try { if (MediaRecorder.isTypeSupported(mimes[i])) return mimes[i]; } catch (e) {}
+        }
+        return '';
+      },
+      makeComp: function () {
+        // 合成画布分辨率封顶（最宽 720、最长 1280，尺寸取偶数）：
+        // 录制时每帧都要整幅合成，全分辨率会让旋转明显卡顿，封顶后顺滑很多，
+        // 存到手机里看的清晰度也完全够用。
+        this.comp = document.createElement('canvas');
+        var sc = Math.min(1, 720 / canvas.width, 1280 / canvas.height);
+        this.comp.width = Math.max(2, Math.floor(canvas.width * sc / 2) * 2);
+        this.comp.height = Math.max(2, Math.floor(canvas.height * sc / 2) * 2);
+        this.g = this.comp.getContext('2d');
+      },
+      supported: function () {
+        if (typeof MediaRecorder === 'undefined') return false;
+        var c = document.createElement('canvas');
+        if (typeof c.captureStream !== 'function') return false;
+        this.mime = this.pickMime();
+        return !!this.mime;
+      },
+      rr: function (g, x, y, w, h, r) {
+        r = Math.max(0, Math.min(r, w / 2, h / 2));
+        g.beginPath();
+        g.moveTo(x + r, y);
+        g.arcTo(x + w, y, x + w, y + h, r);
+        g.arcTo(x + w, y + h, x, y + h, r);
+        g.arcTo(x, y + h, x, y, r);
+        g.arcTo(x, y, x + w, y, r);
+        g.closePath();
+      },
+      spacing: function (g, cs, sx) {
+        try {
+          if (cs.letterSpacing && cs.letterSpacing !== 'normal') g.letterSpacing = (parseFloat(cs.letterSpacing) * sx) + 'px';
+        } catch (e) {}
+      },
+      drawTop: function (g, sx, sy) {
+        var self = this;
+        this._df = (this._df || 0) + 1;
+        if (!this._tc || this._df % 60 === 1) {
+          this._tc = {};
+          ['countdown', 'blessRotate'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { var r = el.getBoundingClientRect(), cs = window.getComputedStyle(el);
+              self._tc[id] = { r: r, font: (cs.fontWeight || '400') + ' ' + parseFloat(cs.fontSize) + 'px ' + cs.fontFamily,
+                fs: parseFloat(cs.fontSize), color: cs.color, ls: cs.letterSpacing, text: el.textContent }; }
+          });
+          var h1e = document.querySelector('.top h1'), bme = document.querySelector('.bless-main');
+          if (h1e) { var hr2 = h1e.getBoundingClientRect(), hcs2 = window.getComputedStyle(h1e);
+            this._tc.h1 = { r: hr2, fs: parseFloat(hcs2.fontSize), ff: hcs2.fontFamily, fw: hcs2.fontWeight, ls: hcs2.letterSpacing, text: h1e.textContent }; }
+          if (bme) { var br2 = bme.getBoundingClientRect(), bcs2 = window.getComputedStyle(bme);
+            this._tc.bm = { r: br2, fs: parseFloat(bcs2.fontSize), ff: bcs2.fontFamily, color: bcs2.color, text: bme.textContent }; }
+        }
+        function pill(id, bg, border) {
+          var c = self._tc[id];
+          if (!c || !c.r.width) return;
+          var r = c.r;
+          var el = document.getElementById(id);
+          g.save();
+          g.globalAlpha = clamp(parseFloat(window.getComputedStyle(el).opacity) || 1, 0, 1);
+          self.rr(g, r.left * sx, r.top * sy, r.width * sx, r.height * sy, r.height * sy / 2);
+          if (bg) { g.fillStyle = bg; g.fill(); }
+          if (border) { g.strokeStyle = border; g.lineWidth = Math.max(1, sx); g.stroke(); }
+          g.font = c.font.replace(c.fs + 'px', (c.fs * sx) + 'px');
+          try { if (c.ls && c.ls !== 'normal') g.letterSpacing = (parseFloat(c.ls) * sx) + 'px'; } catch (e) {}
+          g.fillStyle = c.color;
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(el.textContent, (r.left + r.width / 2) * sx, (r.top + r.height / 2) * sy + sx);
+          g.restore();
+        }
+        pill('countdown', 'rgba(16,14,26,0.55)', 'rgba(245,200,107,0.28)');
+        // 大标题（带发光）
+        var h1c = this._tc.h1;
+        if (h1c) {
+          var hr = h1c.r;
+          g.save();
+          g.font = h1c.fw + ' ' + (h1c.fs * sx) + 'px ' + h1c.ff;
+          try { if (h1c.ls && h1c.ls !== 'normal') g.letterSpacing = (parseFloat(h1c.ls) * sx) + 'px'; } catch (e) {}
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.shadowColor = 'rgba(245,200,107,0.45)'; g.shadowBlur = 18 * sx; g.shadowOffsetY = 2 * sy;
+          g.fillStyle = '#fff6e0';
+          g.fillText(h1c.text, (hr.left + hr.width / 2) * sx, (hr.top + hr.height / 2) * sy);
+          g.restore();
+        }
+        // 主祝福（按元素宽度逐字换行，和页面上一个样）
+        var bmc = this._tc.bm;
+        if (bmc) {
+          var br = bmc.r;
+          var bfs = bmc.fs * sx;
+          g.save();
+          g.font = bfs + 'px ' + bmc.ff;
+          g.textAlign = 'center'; g.textBaseline = 'top';
+          g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 10 * sx;
+          g.fillStyle = bmc.color;
+          var maxW = br.width * sx, lineH = bfs * 1.7, txt = bmc.text, line = '', yy = br.top * sy;
+          for (var i = 0; i < txt.length; i++) {
+            if (line && g.measureText(line + txt[i]).width > maxW) {
+              g.fillText(line, (br.left + br.width / 2) * sx, yy); yy += lineH; line = '';
+            }
+            line += txt[i];
+          }
+          if (line) g.fillText(line, (br.left + br.width / 2) * sx, yy);
+          g.restore();
+        }
+        pill('blessRotate', 'rgba(4,4,12,0.66)', null);
+      },
+      drawFrame: function () {
+        if (!this.comp) return;
+        var g = this.g, W = this.comp.width, H = this.comp.height;
+        var sx = W / window.innerWidth, sy = H / window.innerHeight;
+        // 1) 圣诞树（WebGL 画面整幅搬过来）
+        g.drawImage(canvas, 0, 0, W, H);
+        // 2) 绕树转的照片相框（按页面上的前后层次从后往前画）
+        var items = [];
+        for (var i = 0; i < photos.length; i++) {
+          if (photos[i].el && photos[i]._w) items.push({ ph: photos[i], z: photos[i]._z || 10 });
+        }
+        items.sort(function (a, b) { return a.z - b.z; });
+        for (var j = 0; j < items.length; j++) {
+          var ph = items[j].ph;
+          var img = ph.el.querySelector('img');
+          if (!img || !img.naturalWidth) continue;
+          var fw = ph._w, fh = ph._h, fl = ph._x - fw / 2, ft = ph._y - fh / 2;
+          var pad = 7 * (fw / 106), capH = 22 * (fh / 132.5);
+          var iw = fw - pad * 2, ih = fh - pad - capH, il = fl + pad, it = ft + pad;
+          g.save();
+          g.globalAlpha = clamp(ph._op == null ? 1 : ph._op, 0, 1);
+          g.shadowColor = 'rgba(0,0,0,0.5)';
+          g.shadowBlur = 22 * sx; g.shadowOffsetY = 8 * sy;
+          this.rr(g, fl * sx, ft * sy, fw * sx, fh * sy, 4 * sx);
+          g.fillStyle = '#fdfaf3';
+          g.fill();
+          g.strokeStyle = 'rgba(245,200,107,0.75)'; g.lineWidth = Math.max(1, sx);
+          g.stroke();
+          g.shadowColor = 'transparent'; g.shadowBlur = 0; g.shadowOffsetY = 0;
+          g.save();
+          this.rr(g, il * sx, it * sy, iw * sx, ih * sy, 2 * sx);
+          g.clip();
+          var sc2 = Math.max(iw / img.naturalWidth, ih / img.naturalHeight);
+          var dw = img.naturalWidth * sc2 * sx, dh = img.naturalHeight * sc2 * sy;
+          g.drawImage(img, (il + iw / 2) * sx - dw / 2, (it + ih / 2) * sy - dh / 2, dw, dh);
+          g.restore();
+          g.fillStyle = '#8a6d3b';
+          g.font = (10.5 * (fw / 106) * sx) + 'px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+          try { g.letterSpacing = (1.5 * sx) + 'px'; } catch (e) {}
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText('Merry Christmas', (fl + fw / 2) * sx, (ft + fh - capH / 2) * sy);
+          g.restore();
+        }
+        // 3) 顶部祝福字
+        this.drawTop(g, sx, sy);
+        // 4) 底部祝福语（页面上平时收起，存成视频时带上这一句）
+        g.save();
+        var fs = clamp(window.innerWidth * 0.039, 13.5, 16) * sx;
+        g.font = fs + 'px "Songti SC","STSong","SimSun","Noto Serif CJK SC",serif';
+        try { g.letterSpacing = (fs * 0.14) + 'px'; } catch (e) {}
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.shadowColor = 'rgba(0,0,0,0.8)'; g.shadowBlur = 10 * sx;
+        g.fillStyle = '#fff8ec';
+        g.fillText('平安喜乐 · 万事顺遂 · 新的一年也要闪闪发光', W / 2, H - 62 * sy);
+        g.restore();
+      },
+      startMR: function () {
+        if (this.active) return;
+        if (!this.supported()) { showSaveTip(); return; }
+        var vs = null;
+        try { vs = this.comp.captureStream(30); } catch (e) { vs = null; }
+        if (!vs || !vs.getVideoTracks().length) { showSaveTip(); return; }
+        this.vstream = vs;
+        var tracks = vs.getVideoTracks().slice();
+        if (Music.streamDest && Music.streamDest.stream) {
+          Music.streamDest.stream.getAudioTracks().forEach(function (t) { tracks.push(t); });
+        }
+        var rec = null;
+        var mstream = new MediaStream(tracks);
+        try {
+          rec = new MediaRecorder(mstream, {
+            mimeType: this.mime, videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000
+          });
+        } catch (e) { rec = null; }
+        // 个别手机嘴上说支持某种格式、真开录又录不了：先退到 WebM，
+        // 再不行就干脆不带格式参数，让浏览器自己选它真能录的格式。
+        if (!rec && this.mime !== 'video/webm') {
+          try { rec = new MediaRecorder(mstream, { mimeType: 'video/webm', videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000 }); } catch (e) { rec = null; }
+        }
+        if (!rec) {
+          try { rec = new MediaRecorder(mstream); } catch (e) { rec = null; }
+        }
+        if (!rec) { showSaveTip(); return; }
+        if (rec.mimeType) this.mime = rec.mimeType;
+        var self = this;
+        this.rec = rec;
+        this.chunks = [];
+        this.finished = false;
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) self.chunks.push(e.data); };
+        rec.onerror = function () { self.finish(true); };
+        rec.onstop = function () { self.finish(false); };
+        this.active = true;
+        this.drawFrame();
+        // 录制期间逐帧重绘合成画布：树的旋转、照片绕树、落雪都靠这个循环动起来；
+        // 只画开头一帧的话，录出来的就是一张静止图。停止时在 finish() 里取消。
+        var pumpSelf = this;
+        var pump = function () {
+          if (!pumpSelf.active) { pumpSelf.raf = 0; return; }
+          pumpSelf.drawFrame();
+          pumpSelf.raf = requestAnimationFrame(pump);
+        };
+        this.raf = requestAnimationFrame(pump);
+        try { rec.start(250); } catch (e) { this.finish(true); return; }
+        btnSave.disabled = true;
+        btnSave.classList.add('rec');
+        this.left = REC_SECONDS;
+        btnSaveTxt.textContent = '● ' + Math.ceil(this.left) + ' 秒';
+        toast('开始录啦，慢慢转一转');
+        this.timer = setInterval(function () {
+          self.left -= 0.25;
+          if (self.left <= 0) { self.stop(); return; }
+          btnSaveTxt.textContent = '● ' + Math.ceil(self.left) + ' 秒';
+        }, 250);
+      },
+      stop: function () {
+        if (this.rec && this.rec.state !== 'inactive') {
+          try { this.rec.stop(); return; } catch (e) {}
+        }
+        this.finish(true);
+      },
+      finish: function (err) {
+        if (this.finished) return;
+        this.finished = true;
+        this.active = false;
+        if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        if (this.vstream) { this.vstream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); this.vstream = null; }
+        btnSave.disabled = false;
+        btnSave.classList.remove('rec');
+        btnSaveTxt.textContent = '保存视频';
+        if (err || !this.chunks.length) { showSaveTip(); return; }
+        var type = this.mime.split(';')[0];
+        var blob = new Blob(this.chunks, { type: type });
+        showVideoPreview(blob, type);
+        toast('视频录好啦');
+      }
+    };
+    /* ============================================================
+       WebCodecs 直出 MP4 — H.264 视频 + AAC 音乐在页面里编码，
+       再由下面这个极简 MP4 合成器拼成标准 MP4 文件（moov 在尾部，
+       手机相册 / 微信本地播放没问题）。不支持的环境走回 MediaRecorder。
+       ============================================================ */
+    function muxMP4(video, audio) {
+      function cat(ps) { var n = 0, i; for (i = 0; i < ps.length; i++) n += ps[i].length; var o = new Uint8Array(n), p = 0; for (i = 0; i < ps.length; i++) { o.set(ps[i], p); p += ps[i].length; } return o; }
+      function U32(v) { return new Uint8Array([(v >>> 24) & 255, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]); }
+      function I32(v) { return U32(v < 0 ? v + 4294967296 : v); }
+      function U16(v) { return new Uint8Array([(v >>> 8) & 255, v & 255]); }
+      function U8(v) { return new Uint8Array([v & 255]); }
+      function U24(v) { return new Uint8Array([(v >>> 16) & 255, (v >>> 8) & 255, v & 255]); }
+      function S4(s) { return new Uint8Array([s.charCodeAt(0) & 255, s.charCodeAt(1) & 255, s.charCodeAt(2) & 255, s.charCodeAt(3) & 255]); }
+      function STR(s) { var a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; }
+      function Z(n) { return new Uint8Array(n); }
+      function BX(t) { var body = cat(Array.prototype.slice.call(arguments, 1)); return cat([U32(8 + body.length), S4(t), body]); }
+      function FB(t, ver, fl) { var ps = Array.prototype.slice.call(arguments, 3); return BX.apply(null, [t, cat([U8(ver), U24(fl)])].concat(ps)); }
+      function DESC(tag, body) {
+        var len = body.length, hdr;
+        if (len < 128) hdr = [len];
+        else if (len < 16384) hdr = [0x80 | (len >> 7), len & 127];
+        else hdr = [0x80 | (len >> 14), 0x80 | ((len >> 7) & 127), len & 127];
+        return cat([U8(tag), new Uint8Array(hdr), body]);
+      }
+      var NOW = Math.floor(Date.now() / 1000) + 2082844800; // MP4 纪元（1904）秒数
+      function sampleDurs(samples, nominal) {
+        var ds = [], total = 0;
+        for (var i = 0; i < samples.length; i++) {
+          var d = (i + 1 < samples.length) ? Math.round(samples[i + 1].ts - samples[i].ts) : nominal;
+          if (!(d > 0)) d = nominal;
+          ds.push(d); total += d;
+        }
+        return { ds: ds, total: total };
+      }
+      function sttsBox(ds) {
+        var ent = [];
+        ds.forEach(function (d) {
+          if (ent.length && ent[ent.length - 1][1] === d) ent[ent.length - 1][0]++;
+          else ent.push([1, d]);
+        });
+        var ps = [U32(ent.length)];
+        ent.forEach(function (e) { ps.push(U32(e[0]), U32(e[1])); });
+        return FB.apply(null, ['stts', 0, 0].concat(ps));
+      }
+      function stbl(samples, dinfo, isVideo, desc, w, h, rate, offset) {
+        var stsd;
+        if (isVideo) {
+          var avc1 = BX('avc1',
+            Z(6), U16(1),
+            U16(0), U16(0), Z(12),
+            U16(w), U16(h),
+            U32(0x00480000), U32(0x00480000),
+            U32(0), U16(1),
+            Z(32),
+            U16(0x0018), U16(0xFFFF),
+            BX('avcC', desc));
+          stsd = FB('stsd', 0, 0, U32(1), avc1);
+        } else {
+          var dsi = DESC(0x05, desc);
+          var dcc = DESC(0x04, cat([U8(0x40), U8(0x15), U24(0), U32(192000), U32(128000), dsi]));
+          var slc = DESC(0x06, U8(0x02));
+          var esd = DESC(0x03, cat([U16(0), U8(0), dcc, slc]));
+          var mp4a = BX('mp4a',
+            Z(6), U16(1),
+            U16(0), U16(0), U32(0),
+            U16(2), U16(16), U16(0), U16(0),
+            U32(((rate & 0xFFFF) << 16) >>> 0),
+            FB('esds', 0, 0, esd));
+          stsd = FB('stsd', 0, 0, U32(1), mp4a);
+        }
+        var ps = [stsd, sttsBox(dinfo.ds)];
+        if (isVideo) {
+          var keys = [];
+          samples.forEach(function (s, i) { if (s.key) keys.push(i + 1); });
+          if (keys.length && keys.length < samples.length) {
+            var kp = [U32(keys.length)];
+            keys.forEach(function (k) { kp.push(U32(k)); });
+            ps.push(FB.apply(null, ['stss', 0, 0].concat(kp)));
+          }
+        }
+        var szp = [U32(0), U32(samples.length)];
+        samples.forEach(function (s) { szp.push(U32(s.data.length)); });
+        ps.push(FB.apply(null, ['stsz', 0, 0].concat(szp)));
+        ps.push(FB('stsc', 0, 0, U32(1), U32(1), U32(samples.length), U32(1)));
+        ps.push(FB('stco', 0, 0, U32(1), U32(offset)));
+        return BX.apply(null, ['stbl'].concat(ps));
+      }
+      function trak(id, isVideo, samples, dinfo, movieDurMs, w, h, rate, offset) {
+        var mdhd = FB('mdhd', 0, 0, U32(NOW), U32(NOW), U32(1000000), U32(dinfo.total), U16(0x55C4), U16(0));
+        var hdlr = FB('hdlr', 0, 0, U32(0), S4(isVideo ? 'vide' : 'soun'), Z(12), cat([STR(isVideo ? 'VideoHandler' : 'SoundHandler'), U8(0)]));
+        var dinf = BX('dinf', FB('dref', 0, 0, U32(1), FB('url ', 0, 1)));
+        var minf = isVideo
+          ? BX('minf', FB('vmhd', 0, 1, U16(0), U16(0), U16(0), U16(0)), dinf, stbl(samples, dinfo, true, video.desc, w, h, 0, offset))
+          : BX('minf', FB('smhd', 0, 0, U16(0), U16(0)), dinf, stbl(samples, dinfo, false, audio.desc, 0, 0, rate, offset));
+        var mdia = BX('mdia', mdhd, hdlr, minf);
+        var tkhd = FB('tkhd', 0, 7, U32(NOW), U32(NOW), U32(id), U32(0), U32(movieDurMs), Z(8),
+          U16(0), U16(0), U16(isVideo ? 0 : 0x0100), U16(0),
+          I32(0x00010000), I32(0), I32(0), I32(0), I32(0x00010000), I32(0), I32(0), I32(0), I32(0x40000000),
+          U32(((w || 0) << 16) >>> 0), U32(((h || 0) << 16) >>> 0));
+        return BX('trak', tkhd, mdia);
+      }
+      var vD = sampleDurs(video.samples, 33333);
+      var aD = audio ? sampleDurs(audio.samples, Math.max(1, Math.round(1024 / audio.rate * 1000000))) : null;
+      var movieDurMs = Math.round(Math.max(vD.total, aD ? aD.total : 0) / 1000);
+      var ftyp = BX('ftyp', S4('isom'), U32(512), S4('isom'), S4('iso2'), S4('avc1'), S4('mp41'));
+      var vBytes = 0, aBytes = 0;
+      video.samples.forEach(function (s) { vBytes += s.data.length; });
+      if (audio) audio.samples.forEach(function (s) { aBytes += s.data.length; });
+      var vOff = ftyp.length + 8;
+      var aOff = vOff + vBytes;
+      var mvhd = FB('mvhd', 0, 0, U32(NOW), U32(NOW), U32(1000), U32(movieDurMs), U32(0x00010000), U16(0x0100), U16(0), Z(8),
+        I32(0x00010000), I32(0), I32(0), I32(0), I32(0x00010000), I32(0), I32(0), I32(0), I32(0x40000000),
+        Z(24), U32(audio ? 3 : 2));
+      var moovPs = [mvhd, trak(1, true, video.samples, vD, movieDurMs, video.w, video.h, 0, vOff)];
+      if (audio) moovPs.push(trak(2, false, audio.samples, aD, movieDurMs, 0, 0, audio.rate, aOff));
+      var moov = BX.apply(null, ['moov'].concat(moovPs));
+      var parts = [ftyp, cat([U32(8 + vBytes + aBytes), S4('mdat')])];
+      video.samples.forEach(function (s) { parts.push(s.data); });
+      if (audio) audio.samples.forEach(function (s) { parts.push(s.data); });
+      parts.push(moov);
+      return new Blob(parts, { type: 'video/mp4' });
+    }
+
+    /* 保存视频入口：先试 WebCodecs 直出 MP4，不行再退回 MediaRecorder */
+    Recorder.start = function () {
+      if (this.active || this.starting) return;
+      // 音乐没开就先开上，存下来的视频里要有当前选中的这首
+      if (!Player.playing) { try { Player.play(); } catch (e) {} }
+      this.makeComp();
+      this.starting = true;
+      var self = this;
+      this.wcSupported().then(function (ok) {
+        self.starting = false;
+        if (ok) {
+          try { self.startWC(); return; }
+          catch (e) {
+            try { if (self.venc) self.venc.close(); } catch (e2) {}
+            try { if (self.aenc) self.aenc.close(); } catch (e3) {}
+            self.venc = null; self.aenc = null;
+            if (self.aTap) { try { self.aTap.proc.disconnect(); self.aTap.src.disconnect(); self.aTap.mute.disconnect(); } catch (e4) {} self.aTap = null; }
+          }
+        }
+        if (self.supported()) self.startMR();
+        else showSaveTip();
+      });
+    };
+    Recorder.videoBitrate = function () {
+      var px = this.comp.width * this.comp.height;
+      return Math.round(clamp(px * 4.2, 2000000, 6000000));
+    };
+    Recorder.wcSupported = function () {
+      var self = this;
+      if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined' ||
+          typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined') return Promise.resolve(false);
+      // 没有音乐出口就没法把音乐编进 MP4，宁可退回 MediaRecorder 那条带音乐的路
+      if (!Music.ctx || !Music.streamDest || !Music.streamDest.stream) return Promise.resolve(false);
+      var codecs = ['avc1.640028', 'avc1.4d0028', 'avc1.42001f'];
+      var vCheck = Promise.resolve(false);
+      codecs.forEach(function (c) {
+        vCheck = vCheck.then(function (ok) {
+          if (ok) return ok;
+          return VideoEncoder.isConfigSupported({
+            codec: c, width: self.comp.width, height: self.comp.height,
+            bitrate: self.videoBitrate(), framerate: 30, avc: { format: 'avc' }
+          }).then(function (r) {
+            if (r && r.supported) { self.wcCodec = c; return true; }
+            return false;
+          }).catch(function () { return false; });
+        });
+      });
+      return vCheck.then(function (vok) {
+        if (!vok) return false;
+        var acfg = { codec: 'mp4a.40.2', sampleRate: Music.ctx.sampleRate, numberOfChannels: 2, bitrate: 128000 };
+        return AudioEncoder.isConfigSupported(acfg).then(function (r) {
+          if (r && r.supported) { self.aCfg = acfg; return true; }
+          return false;
+        }).catch(function () { return false; });
+      });
+    };
+    Recorder.startWC = function () {
+      var self = this;
+      this.mode = 'wc';
+      this.wcErr = false;
+      this.vSamples = []; this.aSamples = [];
+      this.vDesc = null; this.aDesc = null;
+      this.frameCount = 0;
+      this.venc = new VideoEncoder({
+        output: function (chunk, meta) {
+          if (!self.vDesc && meta && meta.decoderConfig && meta.decoderConfig.description) {
+            try { self.vDesc = new Uint8Array(meta.decoderConfig.description); } catch (e) {}
+          }
+          var buf = new Uint8Array(chunk.byteSize);
+          chunk.copyTo(buf);
+          self.vSamples.push({ data: buf, ts: chunk.timestamp, key: chunk.type === 'key' });
+        },
+        error: function () { self.wcErr = true; }
+      });
+      this.venc.configure({
+        codec: this.wcCodec, width: this.comp.width, height: this.comp.height,
+        bitrate: this.videoBitrate(), framerate: 30, avc: { format: 'avc' }
+      });
+      // 音乐：从音乐的录音出口接一路 PCM，编成 AAC 一起进 MP4
+      var ctx = Music.ctx;
+      this.aenc = new AudioEncoder({
+        output: function (chunk, meta) {
+          if (!self.aDesc && meta && meta.decoderConfig && meta.decoderConfig.description) {
+            try { self.aDesc = new Uint8Array(meta.decoderConfig.description); } catch (e) {}
+          }
+          var buf = new Uint8Array(chunk.byteSize);
+          chunk.copyTo(buf);
+          self.aSamples.push({ data: buf, ts: chunk.timestamp });
+        },
+        error: function () { self.wcErr = true; }
+      });
+      this.aenc.configure(this.aCfg);
+      var sr = ctx.sampleRate;
+      var src = ctx.createMediaStreamSource(Music.streamDest.stream);
+      var proc = ctx.createScriptProcessor(4096, 2, 2);
+      var mute = ctx.createGain(); mute.gain.value = 0;
+      this.aTap = { src: src, proc: proc, mute: mute, frames: 0 };
+      proc.onaudioprocess = function (e) {
+        if (!self.aenc || self.aenc.state !== 'configured' || self.wcErr) return;
+        var inb = e.inputBuffer, n = inb.length;
+        var f32 = new Float32Array(n * 2);
+        f32.set(inb.getChannelData(0), 0);
+        f32.set(inb.numberOfChannels > 1 ? inb.getChannelData(1) : inb.getChannelData(0), n);
+        var ts = Math.round(self.aTap.frames / sr * 1000000);
+        self.aTap.frames += n;
+        try {
+          var ad = new AudioData({ format: 'f32-planar', sampleRate: sr, numberOfFrames: n, numberOfChannels: 2, timestamp: ts, data: f32.buffer });
+          self.aenc.encode(ad);
+          ad.close();
+        } catch (err) {}
+      };
+      src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
+      this.beginWC();
+    };
+    Recorder.beginWC = function () {
+      var self = this;
+      this.active = true;
+      this.finished = false;
+      this.t0 = performance.now();
+      this.drawFrame();
+      var pump = function () {
+        if (!self.active || self.mode !== 'wc') { self.raf = 0; return; }
+        self.drawFrame();
+        self.feedFrame();
+        self.raf = requestAnimationFrame(pump);
+      };
+      this.raf = requestAnimationFrame(pump);
+      btnSave.disabled = true;
+      btnSave.classList.add('rec');
+      this.left = REC_SECONDS;
+      btnSaveTxt.textContent = '● ' + Math.ceil(this.left) + ' 秒';
+      toast('开始录啦，慢慢转一转');
+      this.timer = setInterval(function () {
+        self.left -= 0.25;
+        if (self.left <= 0) { self.stopWC(); return; }
+        btnSaveTxt.textContent = '● ' + Math.ceil(self.left) + ' 秒';
+      }, 250);
+      // 看门狗：编码器中途报错、或者两秒多了一帧画面都没吐出来，说明这台
+      // 手机的 WebCodecs 只是「看起来支持」——立刻收尾换 MediaRecorder 那条
+      // 路继续录，别让人对着倒计时干等 20 秒、最后只换来一张提示卡。
+      setTimeout(function () {
+        if (self.active && self.mode === 'wc' && (self.wcErr || !self.vSamples.length)) {
+          self.abortWC();
+          if (self.supported()) self.startMR();
+          else showSaveTip();
+        }
+      }, 2500);
+    };
+    Recorder.feedFrame = function () {
+      if (!this.venc || this.venc.state !== 'configured' || this.wcErr) return;
+      if (this.venc.encodeQueueSize > 8) return; // 编码跟不上就跳过这一帧，时间戳会把时长补回去
+      var ts = Math.round((performance.now() - this.t0) * 1000);
+      try {
+        var fr = new VideoFrame(this.comp, { timestamp: ts, duration: 33333 });
+        this.venc.encode(fr, { keyFrame: this.frameCount % 60 === 0 });
+        fr.close();
+        this.frameCount++;
+      } catch (e) { this.wcErr = true; }
+    };
+    Recorder.abortWC = function () {
+      // WebCodecs 这条路半路走不通时收尾：停掉逐帧合成、关掉编码器和
+      // 音乐采集、按钮恢复原样，调用方接着换 MediaRecorder 那条路继续录。
+      this.active = false;
+      this.mode = '';
+      this.wcErr = false;
+      if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      if (this.aTap) {
+        try {
+          this.aTap.proc.onaudioprocess = null;
+          this.aTap.src.disconnect(); this.aTap.proc.disconnect(); this.aTap.mute.disconnect();
+        } catch (e) {}
+        this.aTap = null;
+      }
+      try { if (this.venc) this.venc.close(); } catch (e) {}
+      try { if (this.aenc) this.aenc.close(); } catch (e) {}
+      this.venc = null; this.aenc = null;
+      btnSave.disabled = false;
+      btnSave.classList.remove('rec');
+      btnSaveTxt.textContent = '保存视频';
+    };
+    Recorder.stopWC = function () {
+      if (!this.active || this.mode !== 'wc') return;
+      this.active = false;
+      if (this.raf) { cancelAnimationFrame(this.raf); this.raf = 0; }
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+      if (this.aTap) {
+        try {
+          this.aTap.proc.onaudioprocess = null;
+          this.aTap.src.disconnect(); this.aTap.proc.disconnect(); this.aTap.mute.disconnect();
+        } catch (e) {}
+        this.aTap = null;
+      }
+      var self = this;
+      var jobs = [];
+      if (this.venc) jobs.push(Promise.resolve(this.venc.flush()).catch(function () {}));
+      if (this.aenc) jobs.push(Promise.resolve(this.aenc.flush()).catch(function () {}));
+      Promise.all(jobs).then(function () {
+        try { if (self.venc) self.venc.close(); } catch (e) {}
+        try { if (self.aenc) self.aenc.close(); } catch (e) {}
+        self.finishWC();
+      });
+    };
+    Recorder.finishWC = function () {
+      btnSave.disabled = false;
+      btnSave.classList.remove('rec');
+      btnSaveTxt.textContent = '保存视频';
+      this.mode = '';
+      var blob = null;
+      if (!this.wcErr && this.vSamples.length && this.vDesc) {
+        try {
+          blob = muxMP4(
+            { w: this.comp.width, h: this.comp.height, desc: this.vDesc, samples: this.vSamples },
+            (this.aDesc && this.aSamples.length) ? { rate: this.aCfg.sampleRate, desc: this.aDesc, samples: this.aSamples } : null
+          );
+        } catch (e) { blob = null; }
+      }
+      if (!blob) {
+        // MP4 这条路没录成，别直接放弃：换 MediaRecorder 那条路再录一次
+        // （上一版就是靠它录出视频的）；两条路都真不通时，才弹提示卡
+        // 教人改用系统录屏。
+        if (this.supported()) { this.startMR(); return; }
+        showSaveTip(); return;
+      }
+      showVideoPreview(blob, 'video/mp4');
+      toast('视频录好啦');
+    };
+
+    var saveSheet = document.getElementById('saveSheet');
+    btnSave.addEventListener('click', function () {
+      if (Recorder.active) return;
+      saveSheet.classList.add('open');
+    });
+    document.getElementById('saveSheetClose').addEventListener('click', function () { saveSheet.classList.remove('open'); });
+    saveSheet.addEventListener('click', function (e) { if (e.target === saveSheet) saveSheet.classList.remove('open'); });
+    document.getElementById('saveVideoItem').addEventListener('click', function () {
+      saveSheet.classList.remove('open');
+      Recorder.start();
+    });
+    var posterUrl = null;
+    document.getElementById('savePosterItem').addEventListener('click', function () {
+      saveSheet.classList.remove('open');
+      Recorder.makeComp();
+      Recorder._tc = null;
+      Recorder.drawFrame();
+      var show = function (url) {
+        if (posterUrl) URL.revokeObjectURL(posterUrl);
+        posterUrl = url;
+        document.getElementById('posterImg').src = url;
+        document.getElementById('posterDownload').href = url;
+        document.getElementById('posterPreview').classList.add('open');
+      };
+      if (Recorder.comp.toBlob) {
+        Recorder.comp.toBlob(function (blob) {
+          if (blob) show(URL.createObjectURL(blob));
+          else show(Recorder.comp.toDataURL('image/png'));
+        }, 'image/png');
+      } else show(Recorder.comp.toDataURL('image/png'));
+    });
+    document.getElementById('posterClose').addEventListener('click', function () {
+      document.getElementById('posterPreview').classList.remove('open');
+    });
+    document.getElementById('posterPreview').addEventListener('click', function (e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+
+
+    /* ============================================================
+       可选手势 — 零依赖本地轻量识别（多判据肤色投票 + 运动跟踪
+       + 连通域形状判据），不加载任何外部模型/脚本，国内与微信
+       里打开不受影响。默认关；点「手势」才请求前置摄像头，画面
+       只在本机分析、不上传、不保存；关掉立刻停摄像头。权限被拒
+       就退回手滑。张开手掌散开星海 / 握拳聚合 / 挥手旋转 /
+       手靠近镜头拉一张照片放大 / 双手比心成爱心。
+
+       灵敏度专项（手机实测不灵敏后重做）：
+       - 采样与渲染解耦：跟随摄像头帧回调、约 30 次/秒分析
+         （旧版固定 90ms 定时器，上限约 11 次/秒）；手势开时
+         渲染降级门槛提前，低端机先降粒子辉光、不降手势采样。
+       - 肤色三判据投票（YCbCr / RGB / 归一化色度），暗光与
+         不同肤色都能过；开手势头 0.8 秒自动校准背景，背景
+         大面积类肤色时自动收紧判据。
+       - 连通域选「手」：脸是静止的大团会被排除，动起来的
+         肤色团优先，并跟踪上一帧位置，静止举着也不丢。
+       - 张开/握拳看相对形状（填充率+指缝+宽高比），不再要
+         手占满画面；触发用积分制，手已被跟踪时强信号 1 帧、
+         弱信号 2 帧就响应，旧帧积分快速衰减；反向动作冷却
+         约 200ms。防误触：静态无指尖峰/无运动的矩形与低位
+         类肤色团积分封顶不触发、动过的团有活性闩锁、张开/
+         握拳逐帧横跳进锁定弱积分压到 0.4、同一手势边沿
+         触发不重复、手冷出现首帧弱积分确认（只慢 33ms）。
+       - 挥手位置耦合+速度预测，极轻平滑跟手，小幅移动也转。
+       - 预览小窗画出金框与手部轮廓，看得见系统识别到了。
+       ============================================================ */
+    /* GESTURE_CLASSIFIER_START */
+    function createGestureAnalyzer() {
+      var gw = 0, gh = 0, mask = null, labels = null, motionMem = null, prevRGB = null, stack = null;
+      var calibN = 0, calibSkin = 0, voteNeed = 2, meanYEma = 90;
+      var trackCx = -1, trackCy = -1, trackSeen = -1e9;
+      var cxEma = null, prevPredX = null, vxEma = 0, lastT = 0;
+      var scores = { open: 0, fist: 0, heart: 0 };
+      var lastTrig = { open: -1e9, fist: -1e9, heart: -1e9, pull: -1e9 };
+      var lastAnyTrig = -1e9, lastAnyState = '', pullN = 0, prevState = '';
+      var areaBase = 0, areaHist = [];
+      /* 防误触：活性闩锁（动过的团才算手）、横跳锁定、边沿触发 */
+      var liveUntil = -1e9, liveCx = -1, liveCy = -1;
+      var flipTimes = [], jitterUntil = -1e9, stableState = '', stableN = 0;
+      var lastNonEmpty = '', lastNonEmptyAt = -1e9, emptyN = 0;
+      var armed = { open: true, fist: true, heart: true };
+      var prevHandFound = false;
+      function reset() {
+        calibN = 0; calibSkin = 0; voteNeed = 2; meanYEma = 90;
+        trackCx = -1; trackCy = -1; trackSeen = -1e9;
+        cxEma = null; prevPredX = null; vxEma = 0; lastT = 0;
+        scores = { open: 0, fist: 0, heart: 0 };
+        lastTrig = { open: -1e9, fist: -1e9, heart: -1e9, pull: -1e9 };
+        lastAnyTrig = -1e9; lastAnyState = ''; pullN = 0; prevState = ''; areaBase = 0; areaHist = [];
+        liveUntil = -1e9; liveCx = -1; liveCy = -1;
+        flipTimes = []; jitterUntil = -1e9; stableState = ''; stableN = 0;
+        lastNonEmpty = ''; lastNonEmptyAt = -1e9; emptyN = 0;
+        armed = { open: true, fist: true, heart: true };
+        prevHandFound = false;
+        if (motionMem) motionMem.fill(0);
+        if (prevRGB) prevRGB.fill(0);
+      }
+      function analyze(data, W, H, now) {
+        var step = W >= 110 ? 2 : 1;
+        var NGW = Math.floor(W / step), NGH = Math.floor(H / step);
+        if (NGW !== gw || NGH !== gh) {
+          gw = NGW; gh = NGH;
+          mask = new Uint8Array(gw * gh);
+          labels = new Int16Array(gw * gh);
+          motionMem = new Float32Array(gw * gh);
+          prevRGB = new Uint8Array(gw * gh * 3);
+          stack = new Int32Array(gw * gh);
+        }
+        var motionThresh = meanYEma < 55 ? 30 : 44;
+        var skinCount = 0, sumY = 0, gx, gy, idx;
+        var skinSumR = 0, skinSumG = 0, skinSumB = 0;
+        for (gy = 0; gy < gh; gy++) {
+          for (gx = 0; gx < gw; gx++) {
+            idx = gy * gw + gx;
+            var i = ((gy * step) * W + gx * step) * 4;
+            var r = data[i], g = data[i + 1], b = data[i + 2];
+            var Y = 0.299 * r + 0.587 * g + 0.114 * b;
+            sumY += Y;
+            var Cb = 128 - 0.1687 * r - 0.3313 * g + 0.5 * b;
+            var Cr = 128 + 0.5 * r - 0.4187 * g - 0.0813 * b;
+            var votes = 0;
+            if (Y > 32 && Cr >= 126 && Cr <= 186 && Cb >= 68 && Cb <= 134) votes++;
+            var mx = r > g ? (r > b ? r : b) : (g > b ? g : b);
+            var mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+            if (r > 52 && g > 26 && b > 13 && r > g * 1.04 && r > b * 1.07 &&
+                (r - g) > 7 && (r - b) > 11 && (mx - mn) > 11) votes++;
+            /* 归一化色度判据改乘法不等式，免每像素两次除法，判据等价 */
+            var s = r + g + b + 1;
+            if (Y > 28 && r > s * 0.345 && r < s * 0.58 && g > s * 0.23 && g < s * 0.37 && (r - g) > s * 0.035) votes++;
+            mask[idx] = votes;
+            if (votes >= voteNeed) { skinCount++; skinSumR += r; skinSumG += g; skinSumB += b; }
+            var pi = idx * 3;
+            var diff = Math.abs(r - prevRGB[pi]) + Math.abs(g - prevRGB[pi + 1]) + Math.abs(b - prevRGB[pi + 2]);
+            var moved = (lastT && diff > motionThresh) ? 1 : 0;
+            var mm = motionMem[idx] * 0.80;
+            motionMem[idx] = moved > mm ? moved : mm;
+            prevRGB[pi] = r; prevRGB[pi + 1] = g; prevRGB[pi + 2] = b;
+          }
+        }
+        var meanY = sumY / (gw * gh);
+        meanYEma = meanYEma * 0.9 + meanY * 0.1;
+        var skinFrac = skinCount / (gw * gh);
+        if (calibN < 24) {
+          calibN++;
+          calibSkin = calibSkin * 0.85 + skinFrac * 0.15;
+          if (calibN === 24) voteNeed = calibSkin > 0.42 ? 3 : 2;
+        }
+        /* 背景本身大面积类肤色（木桌/暖墙）时，肤色团会和手连成一片：
+           这时只留与背景主色明显不同、或正在动的那部分，把手抠出来。
+           手占画面一半以上贴近镜头时不启用，免得把手自己滤掉。 */
+        var devMode = skinFrac > 0.52 && skinCount > 0;
+        var meanR = devMode ? skinSumR / skinCount : 0;
+        var meanG = devMode ? skinSumG / skinCount : 0;
+        var meanB = devMode ? skinSumB / skinCount : 0;
+        for (idx = 0; idx < gw * gh; idx++) {
+          var isSkin = mask[idx] >= voteNeed;
+          if (isSkin && devMode) {
+            var qi = idx * 3;
+            var distC = Math.abs(prevRGB[qi] - meanR) + Math.abs(prevRGB[qi + 1] - meanG) +
+                        Math.abs(prevRGB[qi + 2] - meanB);
+            isSkin = distC > 42 || motionMem[idx] > 0.3;
+          }
+          mask[idx] = isSkin ? 1 : 0;
+        }
+        /* 连通域：把肤色分成一团一团，脸、手、背景分开判 */
+        labels.fill(-1);
+        var comps = [];
+        for (var c0 = 0; c0 < gw * gh; c0++) {
+          if (!mask[c0] || labels[c0] >= 0) continue;
+          var lab = comps.length, sp = 0;
+          stack[sp++] = c0; labels[c0] = lab;
+          var cnt = 0, minX = gw, maxX = 0, minY = gh, maxY = 0, sumX = 0, sumY2 = 0, mot = 0;
+          while (sp > 0) {
+            var cur = stack[--sp], cx0 = cur % gw, cy0 = (cur / gw) | 0;
+            cnt++; sumX += cx0; sumY2 += cy0; mot += motionMem[cur];
+            if (cx0 < minX) minX = cx0; if (cx0 > maxX) maxX = cx0;
+            if (cy0 < minY) minY = cy0; if (cy0 > maxY) maxY = cy0;
+            if (cx0 > 0 && mask[cur - 1] && labels[cur - 1] < 0) { labels[cur - 1] = lab; stack[sp++] = cur - 1; }
+            if (cx0 < gw - 1 && mask[cur + 1] && labels[cur + 1] < 0) { labels[cur + 1] = lab; stack[sp++] = cur + 1; }
+            if (cy0 > 0 && mask[cur - gw] && labels[cur - gw] < 0) { labels[cur - gw] = lab; stack[sp++] = cur - gw; }
+            if (cy0 < gh - 1 && mask[cur + gw] && labels[cur + gw] < 0) { labels[cur + gw] = lab; stack[sp++] = cur + gw; }
+          }
+          var bwC = maxX - minX + 1, bhC = maxY - minY + 1;
+          comps.push({
+            lab: lab, count: cnt, minX: minX, maxX: maxX, minY: minY, maxY: maxY,
+            bw: bwC, bh: bhC, cx: sumX / cnt / gw, cy: sumY2 / cnt / gh,
+            area: cnt / (gw * gh), fill: cnt / (bwC * bhC), motion: mot / cnt
+          });
+        }
+        /* 指尖峰：每列最高肤色点靠近团顶的列成段，张开多指是多段，
+           指缝列的最高点落在掌面明显更低；握拳/脸顶部是连续一段。 */
+        for (var ri = 0; ri < comps.length; ri++) {
+          var rc = comps[ri];
+          rc.runs = 0;
+          if (rc.count < 16) continue;
+          var peakBand = Math.max(2, Math.round(rc.bh * 0.18));
+          var inRun = false;
+          for (var fx = rc.minX; fx <= rc.maxX; fx++) {
+            var topY = -1;
+            for (var fy = rc.minY; fy <= rc.maxY; fy++) {
+              if (labels[fy * gw + fx] === rc.lab) { topY = fy; break; }
+            }
+            var occ = topY >= 0 && topY <= rc.minY + peakBand;
+            if (occ && !inRun) { rc.runs++; inRun = true; }
+            else if (!occ) inRun = false;
+          }
+        }
+        function faceLike(c) {
+          /* 脸：画面上方中央、高而实、顶部无指尖峰。头晃动时运动量
+             会变大，所以不能只靠静止判；张开的手有指尖峰不会被误排。 */
+          return c.cy < 0.42 && c.cx > 0.33 && c.cx < 0.67 &&
+                 c.bh / gh > 0.28 && c.fill > 0.60 && c.runs <= 2 && c.motion < 0.40;
+        }
+        var chosen = null, bestScore = -1e9;
+        for (var ci = 0; ci < comps.length; ci++) {
+          var c = comps[ci];
+          if (c.count < 16) continue;
+          if (c.area > 0.36 && c.motion < 0.10) continue; /* 静止的大片类肤色背景 */
+          var sc = Math.min(c.count, 420) / 420 * 0.5 + c.motion * 0.9 + (c.cy > 0.45 ? 0.08 : 0);
+          if (trackCx >= 0 && now - trackSeen < 1400) {
+            var dist = Math.hypot(c.cx - trackCx, c.cy - trackCy);
+            sc += Math.max(0, 0.55 - dist * 1.6);
+          }
+          if (faceLike(c)) sc -= 1.2;
+          c._score = sc;
+          if (sc > bestScore) { bestScore = sc; chosen = c; }
+        }
+        if (chosen && faceLike(chosen) &&
+            !(trackCx >= 0 && now - trackSeen < 1400 &&
+              Math.hypot(chosen.cx - trackCx, chosen.cy - trackCy) < 0.16)) {
+          chosen = null; /* 只有脸、没有手 */
+        }
+        /* 双手比心：左右两团手、靠近画面中央、中间有空隙 */
+        var heartCand = false, heartMinCount = 0, heartSuspect = false, heartRatio = 1;
+        var hands = comps.filter(function (c) {
+          return c.count >= 40 && !faceLike(c) && c.cy < 0.68 && c.area <= 0.36;
+        });
+        for (var hi = 0; hi < hands.length && !heartCand; hi++) {
+          for (var hj = 0; hj < hands.length; hj++) {
+            if (hi === hj) continue;
+            var L = hands[hi], R = hands[hj];
+            if (L.cx >= R.cx) continue;
+            var gap = R.minX - L.maxX;
+            var overlapY = Math.min(L.maxY, R.maxY) - Math.max(L.minY, R.minY);
+            var ratioLR = Math.min(L.count, R.count) / Math.max(L.count, R.count);
+            if (L.cx > 0.14 && L.cx < 0.47 && R.cx > 0.53 && R.cx < 0.86 &&
+                gap >= 1 && gap <= gw * 0.22 &&
+                (R.maxX - L.minX) / gw > 0.38 && (R.maxX - L.minX) / gw < 0.92 &&
+                L.cy <= 0.66 && R.cy <= 0.66 && Math.abs(L.cy - R.cy) <= 0.20 &&
+                ratioLR >= 0.45 &&
+                overlapY > Math.min(L.bh, R.bh) * 0.35) {
+              heartCand = true;
+              heartMinCount = Math.min(L.count, R.count);
+              heartRatio = ratioLR;
+              /* 两团都是静止的完美矩形（类肤色物体）不是比心 */
+              heartSuspect = L.fill >= 0.94 && R.fill >= 0.94 &&
+                             L.runs <= 1 && R.runs <= 1 &&
+                             L.motion < 0.02 && R.motion < 0.02;
+            }
+          }
+        }
+        var state = '', trigger = '', runs = 0, openScore = 0, fistScore = 0;
+        if (chosen) {
+          runs = chosen.runs;
+          var aspect = chosen.bw / chosen.bh;
+          var bboxFrac = (chosen.bw / gw) * (chosen.bh / gh);
+          openScore = (chosen.fill < 0.68 ? (0.68 - chosen.fill) * 3.2 : -(chosen.fill - 0.68) * 2.4)
+            + (runs >= 3 ? 0.55 : (runs === 2 ? 0.15 : -0.20))
+            + (aspect > 0.60 ? 0.15 : (aspect < 0.45 ? -0.15 : 0))
+            + (bboxFrac > 0.040 ? 0.20 : 0);
+          fistScore = (chosen.fill > 0.66 ? (chosen.fill - 0.66) * 3.2 : -(0.66 - chosen.fill) * 2.4)
+            + (runs <= 2 ? 0.30 : -0.35)
+            + (aspect > 0.58 && aspect < 1.30 ? 0.20 : -0.15)
+            + (chosen.area > 0.014 ? 0.15 : 0);
+          var singleState = '';
+          if (openScore > 0.42 && openScore - fistScore > 0.16) singleState = 'open';
+          else if (fistScore > 0.42 && fistScore - openScore > 0.16) singleState = 'fist';
+          /* 比心与单手判据冲突：双团明显不对称、单手信号又强时
+             以单手为准，不乱触发比心 */
+          if (heartCand && !(singleState && heartRatio < 0.60 &&
+              Math.max(openScore, fistScore) >= 0.62)) state = 'heart';
+          else state = singleState;
+        } else if (heartCand) state = 'heart';
+        /* 积分触发（再提速）：最新帧权重最高——强信号一帧满格
+           直接触发，弱信号两帧；非当前态积分每帧衰减 1.1，
+           旧证据约两帧清零，不拖新动作。强信号门槛按分类器
+           实际分数段校准（张开满分约 0.72），且要求手团够大、
+           指尖/填充特征齐全，单帧噪声凑不出强信号。 */
+        /* 活性闩锁：动起来的团才认定是手，之后静止举着 2.5 秒内
+           仍算活手；从没动过的静态团（木桌/墙面/类肤色物体）
+           无指尖峰又无运动，不许触发强信号，积分也封顶在阈值下，
+           一旦它真的动起来立刻恢复正常触发。 */
+        var rectLike = !!(chosen && chosen.fill >= 0.94 && chosen.runs <= 1);
+        if (chosen && chosen.motion >= 0.05) {
+          liveUntil = now + 2500; liveCx = chosen.cx; liveCy = chosen.cy;
+        }
+        var live = !!(chosen && (chosen.motion >= 0.03 ||
+          (now < liveUntil && Math.hypot(chosen.cx - liveCx, chosen.cy - liveCy) < 0.20)));
+        var suspectStatic = !!(chosen && chosen.runs <= 1 &&
+                               chosen.motion < 0.02 && !live);
+        var strong = false;
+        if (state === 'open') {
+          strong = openScore >= 0.62 && openScore - fistScore >= 0.35 &&
+                   runs >= 3 && chosen && chosen.count >= 50;
+        } else if (state === 'fist') {
+          strong = fistScore >= 0.85 && fistScore - openScore >= 0.60 &&
+                   runs <= 2 && chosen && chosen.fill >= 0.72 && chosen.count >= 50 &&
+                   !suspectStatic && !rectLike;
+        } else if (state === 'heart') {
+          strong = heartMinCount >= 55 && !heartSuspect;
+        }
+        /* 防横跳：张开/握拳逐帧直接互翻（判定抖动）时首帧只给
+           弱积分，横跳永远攒不满；真翻转第二帧强积分照样触发，
+           且反向冷却 200ms 本就覆盖这两帧，不拖真动作。 */
+        var directFlip = (prevState === 'open' && state === 'fist') ||
+                         (prevState === 'fist' && state === 'open');
+        /* 横跳锁定：600ms 内张开/握拳反向翻转 >=2 次（含隔一帧
+           空档的翻转）判定为抖动，弱积分压到 0.4 攒不满；同一
+           状态稳定 3 帧立刻解锁，真动作不拖。 */
+        var isFlip = state && lastNonEmpty && state !== lastNonEmpty &&
+          (state === 'open' || state === 'fist') &&
+          (lastNonEmpty === 'open' || lastNonEmpty === 'fist') &&
+          now - lastNonEmptyAt <= 130;
+        if (isFlip) {
+          flipTimes.push(now);
+          flipTimes = flipTimes.filter(function (ft) { return now - ft <= 600; });
+          if (flipTimes.length >= 2) jitterUntil = now + 500;
+        }
+        if (state) { lastNonEmpty = state; lastNonEmptyAt = now; emptyN = 0; }
+        else emptyN++;
+        if (state && state === stableState) stableN++;
+        else { stableState = state; stableN = state ? 1 : 0; }
+        if (stableN >= 3) { jitterUntil = -1e9; flipTimes = []; }
+        var jitter = now < jitterUntil;
+        /* 边沿触发：同一手势持续举着只触发一次，手离开画面约
+           6 帧或换了别的触发后才重新武装，静态团不会反复误触 */
+        if (emptyN >= 6) armed = { open: true, fist: true, heart: true };
+        /* 冷出现确认：手从无到有满格出现的第一帧只给弱积分，
+           下一帧同态才触发——逐帧横跳样本首帧与真强信号首帧
+           不可区分，靠这一帧确认把横跳误触压到 0；手已在画面
+           里被跟踪时强信号仍是 1 帧触发，冷出现也只慢 33ms。 */
+        var coldStrong = strong && !prevHandFound;
+        var gain = (strong && !directFlip && !jitter && !coldStrong) ? 2 : 1.05;
+        if (jitter) gain = Math.min(gain, 0.4);
+        var keys = ['open', 'fist', 'heart'];
+        for (var ki = 0; ki < keys.length; ki++) {
+          var k = keys[ki];
+          if (state === k) scores[k] = Math.min(2.2, scores[k] + gain);
+          else scores[k] = Math.max(0, scores[k] - 1.1);
+        }
+        /* 静态团封顶只针对矩形/低位/偏侧/过大的类肤色物体；
+           居中静止的真握拳不触发强信号，但弱积分 2 帧仍可触发 */
+        var suspectCap = suspectStatic && chosen &&
+          (rectLike || chosen.cy > 0.68 || chosen.cx < 0.30 ||
+           chosen.cx > 0.70 || chosen.area > 0.20);
+        if (state === 'fist' && suspectCap) {
+          scores.fist = Math.min(scores.fist, 1.2);
+        }
+        if (state === 'heart' && heartSuspect) {
+          scores.heart = Math.min(scores.heart, 1.2);
+        }
+        prevState = state;
+        if (state && scores[state] >= 2 && armed[state] &&
+            now - lastAnyTrig > (state === 'heart' ? 320 : 200)) {
+          trigger = state;
+          scores[state] = 0;
+          lastTrig[state] = now; lastAnyTrig = now; lastAnyState = state;
+          armed = { open: true, fist: true, heart: true };
+          armed[state] = false;
+        }
+        /* 靠近镜头：面积在半秒内明显长大（旧版要占满 16% 且涨 1.75 倍） */
+        var area = chosen ? chosen.area : 0;
+        if (chosen) {
+          areaHist.push({ t: now, area: area });
+          while (areaHist.length && now - areaHist[0].t > 750) areaHist.shift();
+          var areaThen = 0;
+          for (var ai = 0; ai < areaHist.length; ai++) {
+            if (now - areaHist[ai].t >= 300) areaThen = areaHist[ai].area;
+          }
+          var growth = areaThen > 0.004 ? area / areaThen : 1;
+          if (!areaBase) areaBase = area;
+          var pullCond = (area > 0.070 && growth > 1.38 && area > areaBase * 1.32) ||
+                         (area > 0.20 && growth > 1.22);
+          var pullStrong = (area > 0.070 && growth > 1.62 && area > areaBase * 1.45) ||
+                           (area > 0.24 && growth > 1.32);
+          if (pullCond && !jitter) pullN += pullStrong ? 1.5 : 1;
+          else { pullN = 0; areaBase = areaBase * 0.992 + area * 0.008; }
+          if (pullN >= 2 && now - lastTrig.pull > 2800 && state !== 'heart' &&
+              (now - lastAnyTrig > 200 || trigger === 'fist')) {
+            /* 靠近意图优先于同帧握拳：手冲向镜头时面积暴涨，
+               同帧的 fist 触发让位给 pull */
+            if (trigger === 'fist') armed.fist = true;
+            trigger = 'pull'; state = 'pull';
+            pullN = 0; lastTrig.pull = now; lastAnyTrig = now; lastAnyState = 'pull';
+          }
+        } else {
+          pullN = 0;
+          if (now - trackSeen > 1500) { areaBase = 0; areaHist = []; }
+          else if (now - trackSeen > 280) areaHist = [];
+        }
+        /* 挥手旋转：位置耦合 + 速度预测，轻平滑（旧版只有冲量、还带死区） */
+        var rotDelta = 0, rotVelSug = 0, moving = false;
+        if (chosen) {
+          var dt = lastT ? Math.max(8, now - lastT) / 1000 : 0.033;
+          if (cxEma === null || Math.abs(chosen.cx - cxEma) > 0.22 || now - trackSeen > 450) {
+            cxEma = chosen.cx; prevPredX = chosen.cx; vxEma = 0;
+          } else {
+            var prevEma = cxEma;
+            /* 跟手再提速：平滑更轻（0.55→0.78）、速度权重更高、
+               预测提前量 40→75ms、增益 3.4→4.6、死区再缩小，
+               小幅快速挥手立刻转且转得明显 */
+            cxEma += (chosen.cx - cxEma) * 0.78;
+            vxEma = vxEma * 0.38 + ((cxEma - prevEma) / dt) * 0.62;
+            var predX = cxEma + vxEma * 0.075;
+            var dPred = predX - prevPredX;
+            prevPredX = predX;
+            if (Math.abs(dPred) >= 0.00045) {
+              rotDelta = Math.max(-0.22, Math.min(0.22, -dPred * 4.6));
+            }
+            if (Math.abs(vxEma) > 0.02) rotVelSug = Math.max(-3.4, Math.min(3.4, -vxEma * 2.3));
+            moving = Math.abs(vxEma) > 0.055;
+          }
+          trackCx = chosen.cx; trackCy = chosen.cy; trackSeen = now;
+        } else if (now - trackSeen > 450) {
+          cxEma = null; prevPredX = null; vxEma = 0;
+        }
+        lastT = now;
+        prevHandFound = !!chosen;
+        var hint = '';
+        if (meanY < 46) hint = 'dark';
+        else if (!chosen) hint = skinCount > 30 ? 'far' : 'none';
+        else if (chosen.area < 0.014) hint = 'far';
+        return {
+          state: state, trigger: trigger, handFound: !!chosen,
+          cx: chosen ? chosen.cx : -1, cy: chosen ? chosen.cy : -1,
+          minX: chosen ? chosen.minX / gw : 0, maxX: chosen ? (chosen.maxX + 1) / gw : 0,
+          minY: chosen ? chosen.minY / gh : 0, maxY: chosen ? (chosen.maxY + 1) / gh : 0,
+          area: area, fill: chosen ? chosen.fill : 0, runs: runs,
+          openScore: openScore, fistScore: fistScore, strong: strong,
+          meanY: meanY, hint: hint, moving: moving,
+          rotDelta: rotDelta, rotVel: rotVelSug,
+          mask: mask, labels: labels, chosenLab: chosen ? chosen.lab : -1, gw: gw, gh: gh
+        };
+      }
+      return { analyze: analyze, reset: reset };
+    }
+    /* GESTURE_CLASSIFIER_END */
+
+    var btnGesture = document.getElementById('btnGesture');
+    var gestureBox = document.getElementById('gestureBox');
+    var gestureVideo = document.getElementById('gestureVideo');
+    var gestureState = document.getElementById('gestureState');
+    var gestureOverlay = document.getElementById('gestureOverlay');
+    var Gesture = {
+      on: false, stream: null, timer: null, canvas: null, g: null,
+      analyzer: createGestureAnalyzer(), gen: 0, lastAnalyze: 0, labelHoldUntil: 0,
+      setUI: function () {
+        btnGesture.classList.toggle('on', this.on);
+        btnGesture.setAttribute('aria-pressed', String(this.on));
+        gestureBox.classList.toggle('open', this.on);
+      },
+      start: function () {
+        var self = this;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          toast('这个浏览器开不了摄像头，手滑转树也一样好看');
+          return;
+        }
+        gestureState.textContent = '正在打开摄像头…';
+        gestureBox.classList.add('open');
+        navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: 'user',
+            width: { ideal: 640 }, height: { ideal: 480 },
+            frameRate: { ideal: 30 }
+          },
+          audio: false
+        }).then(function (stream) {
+          self.stream = stream;
+          gestureVideo.srcObject = stream;
+          var pr = gestureVideo.play();
+          if (pr && pr.catch) pr.catch(function () {});
+          /* 连续对焦/曝光，手机上识别稳一点；不支持就静默跳过 */
+          try {
+            var track = stream.getVideoTracks()[0];
+            if (track && track.applyConstraints) {
+              var ap = track.applyConstraints({
+                advanced: [{ focusMode: 'continuous' }, { exposureMode: 'continuous' }]
+              });
+              if (ap && ap.catch) ap.catch(function () {});
+            }
+          } catch (e) {}
+          self.on = true;
+          self.setUI();
+          gestureState.textContent = '把手放到镜头前试试';
+          toast('手势开啦，张开手掌散开、握拳聚合');
+          if (!self.canvas) {
+            self.canvas = document.createElement('canvas');
+            self.canvas.width = 128; self.canvas.height = 96;
+            self.g = self.canvas.getContext('2d', { willReadFrequently: true });
+          }
+          self.analyzer.reset();
+          self.lastAnalyze = 0; self.labelHoldUntil = 0; self._label = null;
+          /* 手势一开就让渲染降档判定立刻可触发（帧率不够先降粒子） */
+          qLastChange = timeNow - 2;
+          self.gen++;
+          var gen = self.gen;
+          /* 跟随摄像头帧回调采样（约 30 次/秒），与渲染帧率解耦；
+             老浏览器退回 33ms 定时器。旧版是 90ms，慢了近 3 倍。 */
+          if (gestureVideo.requestVideoFrameCallback) {
+            var loop = function () {
+              if (!self.on || gen !== self.gen) return;
+              gestureVideo.requestVideoFrameCallback(loop);
+              var now = performance.now();
+              /* 门槛 24ms：摄像头 30fps 每帧都采，抖动也不跳帧 */
+              if (now - self.lastAnalyze >= 24) {
+                self.lastAnalyze = now;
+                self.analyze(now);
+              }
+            };
+            gestureVideo.requestVideoFrameCallback(loop);
+          } else {
+            self.timer = setInterval(function () { self.analyze(performance.now()); }, 30);
+          }
+        }).catch(function () {
+          self.on = false;
+          self.setUI();
+          var wechat = /MicroMessenger/i.test(navigator.userAgent || '');
+          toast(wechat ? '微信里摄像头没打开，可用浏览器打开再试，手滑转树也一样'
+                       : '摄像头没打开，手滑转树也一样好看');
+        });
+      },
+      stop: function (silent) {
+        this.gen++;
+        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+        if (this.stream) {
+          this.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+          this.stream = null;
+        }
+        gestureVideo.srcObject = null;
+        var og = gestureOverlay.getContext('2d');
+        if (og) og.clearRect(0, 0, gestureOverlay.width, gestureOverlay.height);
+        var was = this.on;
+        this.on = false;
+        this.setUI();
+        if (was && !silent) toast('手势关啦，摄像头已停');
+      },
+      drawOverlay: function (res) {
+        var og = gestureOverlay.getContext('2d');
+        if (!og) return;
+        var OW = gestureOverlay.width, OH = gestureOverlay.height;
+        og.clearRect(0, 0, OW, OH);
+        if (!res.handFound) return;
+        var colors = { open: '#f5c86b', fist: '#8fe3a8', heart: '#ff9db4', pull: '#8fd8ff' };
+        var col = colors[res.state] || '#f5c86b';
+        /* 手部轮廓：像素缓冲一次贴图（旧版逐格 fillRect 数百次，
+           抢主线程拖采样）；预览镜像，贴图时横向翻转对齐 */
+        if (!this.ovCanvas || this.ovCanvas.width !== res.gw || this.ovCanvas.height !== res.gh) {
+          this.ovCanvas = document.createElement('canvas');
+          this.ovCanvas.width = res.gw; this.ovCanvas.height = res.gh;
+          this.ovCtx = this.ovCanvas.getContext('2d');
+          this.ovImg = this.ovCtx.createImageData(res.gw, res.gh);
+        }
+        var px = this.ovImg.data;
+        for (var i = 0, n = res.gw * res.gh; i < n; i++) {
+          var o = i * 4;
+          if (res.labels[i] === res.chosenLab) {
+            px[o] = 245; px[o + 1] = 200; px[o + 2] = 107; px[o + 3] = 128;
+          } else px[o + 3] = 0;
+        }
+        this.ovCtx.putImageData(this.ovImg, 0, 0);
+        og.save();
+        og.imageSmoothingEnabled = false;
+        og.translate(OW, 0); og.scale(-1, 1);
+        og.drawImage(this.ovCanvas, 0, 0, OW, OH);
+        og.restore();
+        og.strokeStyle = col;
+        og.lineWidth = 2;
+        og.strokeRect((1 - res.maxX) * OW + 1, res.minY * OH + 1,
+                      (res.maxX - res.minX) * OW - 2, (res.maxY - res.minY) * OH - 2);
+        og.fillStyle = col;
+        og.beginPath();
+        og.arc((1 - res.cx) * OW, res.cy * OH, 3.2, 0, TAU);
+        og.fill();
+      },
+      setLabel: function (txt) {
+        /* 状态字没变不刷 DOM，省主线程给采样 */
+        if (this._label !== txt) { this._label = txt; gestureState.textContent = txt; }
+      },
+      analyze: function (nowMs) {
+        if (!this.on || gestureVideo.readyState < 2) return;
+        var W = 128, H = 96, g = this.g;
+        var t0 = performance.now();
+        g.drawImage(gestureVideo, 0, 0, W, H);
+        var data;
+        try { data = g.getImageData(0, 0, W, H).data; } catch (e) { return; }
+        var res = this.analyzer.analyze(data, W, H, nowMs);
+        /* 单帧分析耗时实测（EMA），供调采样/降档判断，不展示 */
+        var cost = performance.now() - t0;
+        this.analyzeMs = this.analyzeMs ? this.analyzeMs * 0.9 + cost * 0.1 : cost;
+        this.drawOverlay(res);
+        /* 挥手跟手转：位置耦合立刻转，松手后带一点惯性 */
+        if (res.rotDelta && !dragging) {
+          rot += res.rotDelta;
+          rotVel = res.rotVel;
+          lastInteract = timeNow;
+        }
+        var labels = {
+          open: '张开啦 · 散成星海', fist: '握拳 · 聚合成树',
+          pull: '靠近啦 · 拉一张照片', heart: '比心 · 变成爱心'
+        };
+        if (res.trigger) {
+          intro.active = false; hideIntroHint();
+          this.setLabel(labels[res.trigger]);
+          this.labelHoldUntil = nowMs + 700;
+          if (res.trigger === 'open') {
+            if (scattered) starPulse = 1; else setScattered(true);
+          } else if (res.trigger === 'fist') {
+            if (!scattered && !heartTarget) starPulse = 1;
+            setScattered(false); heartTarget = 0; heartUntil = 0;
+          } else if (res.trigger === 'heart') {
+            setScattered(false, true);
+            heartTarget = 1; heartUntil = timeNow + 4;
+            launchFireworks();
+            toast('比心成功，爱心送给你');
+          } else if (res.trigger === 'pull') {
+            if (photos.length) {
+              var front = photos.slice().sort(function (a, b) { return (b._z || 0) - (a._z || 0); })[0];
+              openLightbox(front.src);
+              var src0 = front.src;
+              setTimeout(function () {
+                if (lightbox.classList.contains('open') && lightSrc === src0) lightbox.classList.remove('open');
+              }, 4000);
+            } else toast('先放几张照片上树，再靠近拉照片');
+          }
+          return;
+        }
+        if (nowMs < this.labelHoldUntil) return;
+        if (res.state) this.setLabel(labels[res.state]);
+        else if (res.moving) this.setLabel('看见手啦 · 树跟着转');
+        else if (res.handFound) this.setLabel('看见手啦，试试张开或握拳');
+        else if (res.hint === 'dark') this.setLabel('光线有点暗，靠近一点或开灯试试');
+        else if (res.hint === 'far') this.setLabel('手再靠近镜头一点');
+        else this.setLabel('把手放到镜头前试试');
+      }
+    };
+    btnGesture.addEventListener('click', function () {
+      if (Gesture.on) Gesture.stop(); else Gesture.start();
+    });
+    gestureBox.addEventListener('click', function () { gestureBox.classList.toggle('mini'); });
+
+
+    /* ---------------- main loop ---------------- */
+    var startTs = performance.now();
+    var rafId = 0, pageHidden = false, musicWasPlaying = false, hiddenAt = 0;
+    var butterflyEl = document.getElementById('butterfly');
+    function frame(ts) {
+      rafId = requestAnimationFrame(frame);
+      var dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+      timeNow = (ts - startTs) / 1000;
+      // 自适应质量监测（热身后才判，降级快、恢复慢防抖）
+      if (dt > 0) fpsEma = fpsEma * 0.94 + Math.min(120, 1 / dt) * 0.06;
+      /* 手势开时渲染给手势让路：降级门槛提前到 52fps、判定间隔
+         缩到 0.8 秒，且不往回升档抢帧——低端机先降粒子辉光，
+         手势采样保约 30 次/秒不降。 */
+      if (timeNow > 3 && timeNow - qLastChange > (Gesture.on ? 0.8 : 2.5)) {
+        if (fpsEma < (Gesture.on ? 52 : 36) && qTier < 3) { qTier++; qLastChange = timeNow; resize(true); }
+        else if (!Gesture.on && fpsEma > 57 && qTier > 0 && timeNow - qLastChange > 8) { qTier--; qLastChange = timeNow; resize(true); }
+      }
+      // 音乐节拍 -> 树顶星脉动 + 粒子呼吸
+      var targetBeat = 0;
+      if (Music.analyser && Player.playing) {
+        Music.analyser.getByteFrequencyData(Music.freqData);
+        var sum = 0;
+        for (var bi = 2; bi < 14; bi++) sum += Music.freqData[bi];
+        targetBeat = clamp(sum / 12 / 255, 0, 1);
+        targetBeat = Math.max(0, targetBeat - 0.18) * 1.35;
+      }
+      beatLevel = lerp(beatLevel, clamp(targetBeat, 0, 1), 1 - Math.pow(0.001, dt));
+      starPulse = Math.max(0, starPulse - dt * 1.4);
+      if (heartTarget && timeNow > heartUntil) heartTarget = 0;
+      heartCur = lerp(heartCur, heartTarget, 1 - Math.pow(Gesture.on ? 0.008 : 0.02, dt));
+      // rotation: drag inertia -> gentle auto-rotate
+      if (!dragging) {
+        if (timeNow - lastInteract > 2.2) rotVel = lerp(rotVel, reducedMotion ? 0.02 : 0.055, 0.02);
+        rot += rotVel * dt;
+        rotVel *= Math.pow(0.4, dt);
+        if (timeNow - lastInteract > 2.2) rotVel = reducedMotion ? 0.02 : 0.055;
+      }
+      var drift = reducedMotion ? 0.25 : 1;
+      camX = Math.sin(timeNow * 0.11) * 0.28 * drift;
+      camY = camYBase + Math.sin(timeNow * 0.07 + 1.3) * 0.04 * drift;
+      camDist = (camBase + Math.sin(timeNow * 0.09) * 0.16 * drift) * zoomMul;
+      viewM = translation(-camX, -camY, -camDist);
+      // 开场演示时间线：0~1.1s 聚成树，停一拍，1.55s 散成星海+烟花，4.7s 聚合回来
+      if (intro.active) {
+        if (intro.phase === 'assemble' && timeNow >= 1.55) {
+          intro.phase = 'scatter';
+          setScattered(true, true); launchFireworks(); starPulse = 1;
+        } else if (intro.phase === 'scatter' && timeNow >= 4.7) {
+          intro.phase = 'regroup';
+          setScattered(false, true);
+        } else if (intro.phase === 'regroup' && timeNow >= 6.4) {
+          intro.active = false;
+          hintHideAt = timeNow + 3.2;
+        }
+      }
+      if (!hintShown && timeNow >= 0.5) {
+        hintShown = true;
+        if (introHintEl) introHintEl.classList.add('show');
+      }
+      if (hintHideAt > 0 && timeNow >= hintHideAt) {
+        /* 音乐还被自动播放政策拦着时，提示条不收起，
+           「点一下屏幕音乐就响」一直亮到音乐真响或用户手动暂停 */
+        if (!Player.playing && !Player.userPaused) { hintHideAt = -1; updateMusicHint(); }
+        else hideIntroHint();
+      }
+      /* 手势触发的散开/聚合动画响应更快，不拖手（按钮/开场保持原速） */
+      mixCur = lerp(mixCur, mixTarget, 1 - Math.pow(Gesture.on ? 0.03 : 0.12, dt));
+      if (intro.active && intro.phase === 'assemble') {
+        mixCur = clamp(Math.pow(timeNow / 1.1, 1.25), 0, 1);
+      } else if (!intro.active && timeNow < 1.6 && !scattered && reducedMotion) {
+        mixCur = clamp(Math.pow(timeNow / 1.6, 1.25), 0, 1);
+      }
+      silver = lerp(silver, silverTarget, 1 - Math.pow(0.05, dt));
+      updateMeteor(dt);
+      updateFireworks(dt);
+      renderScene();
+      postProcess();
+      layoutPhotos();
+      // 炫彩蝴蝶绕树（低调一小只，低端档自动隐藏）
+      if (butterflyEl && !reducedMotion && qTier < 3) {
+        var ba = timeNow * 0.42;
+        var bp = project(Math.sin(ba) * 2.55, 0.55 + Math.sin(timeNow * 1.7) * 0.55, Math.cos(ba) * 2.55);
+        var bScale = clamp(0.55 + Math.cos(ba) * 0.3, 0.3, 0.95) * 1.18;
+        butterflyEl.style.opacity = String(0.45 + 0.55 * clamp(Math.cos(ba) * 0.5 + 0.5, 0, 1));
+        butterflyEl.style.transform = 'translate3d(' + bp.x.toFixed(1) + 'px,' + bp.y.toFixed(1) + 'px,0) translate(-50%,-50%) scale(' + bScale.toFixed(2) + ')';
+      } else if (butterflyEl) butterflyEl.style.opacity = '0';
+    }
+    rafId = requestAnimationFrame(frame);
+    /* 切后台暂停渲染/音乐/摄像头，回前台自动恢复，省电不丢状态；
+       回前台只续播切走前正在播的，用户手动暂停过的不强行重开 */
+    function pauseForBackground() {
+      musicWasPlaying = Player.playing;
+      if (Player.source === 'upload') { try { uploadAudio.pause(); } catch (e) {} }
+      if (Music.ctx && Music.ctx.state === 'running') Music.ctx.suspend();
+    }
+    function resumeFromBackground() {
+      if (!musicWasPlaying || Player.userPaused) return;
+      if (Music.ctx && Music.ctx.state !== 'running') Music.ctx.resume();
+      if (Player.source === 'upload' && Player.playing) {
+        var pr = null;
+        try { pr = uploadAudio.play(); } catch (e) {}
+        if (pr && pr.catch) pr.catch(function () {});
+      }
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) {
+        pageHidden = true;
+        hiddenAt = performance.now();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        pauseForBackground();
+        if (Gesture.on) Gesture.stop(true);
+      } else if (pageHidden) {
+        pageHidden = false;
+        lastTs = performance.now();
+        if (hiddenAt) startTs += performance.now() - hiddenAt; // timeNow 保持连续，开场演示不跳段
+        hiddenAt = 0;
+        resumeFromBackground();
+        if (!rafId) rafId = requestAnimationFrame(frame);
+      }
+    });
+    /* 微信里返回/切走常走 pagehide/pageshow（bfcache），与 visibility 同口径 */
+    window.addEventListener('pagehide', pauseForBackground);
+    window.addEventListener('pageshow', function () {
+      if (Player.playing) resumeFromBackground();
+      else tryAutoplay(); // 首次进入/从缓存恢复且没手动暂停过：再试自动播放
+    });
+    /* WebGL 上下文被系统回收时给出恢复入口，不留黑屏 */
+    canvas.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault();
+      document.getElementById('ctxLost').classList.add('open');
+    });
+    document.getElementById('ctxLost').addEventListener('click', function () { location.reload(); });
+    </script>
+  </body>
+</html>
