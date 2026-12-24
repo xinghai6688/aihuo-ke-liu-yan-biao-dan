@@ -554,8 +554,8 @@
     <div class="top">
       <span class="countdown" id="countdown">圣诞快乐</span>
       <h1>小鱼，圣诞快乐 🎄</h1>
-      <p class="bless-main">愿你这个冬天，有雪落，有灯亮，有好事悄悄靠近。</p>
-      <p class="bless-rotate" id="blessRotate">愿你被这个世界温柔以待</p>
+      <p class="bless-main">愿你的冬天永远不缺暖阳<br />愿你的明天永远开开心心<br />愿你的未来所想之事皆顺意</p>
+      <p class="bless-rotate" id="blessRotate">愿你的冬天永远不缺暖阳</p>
     </div>
 
     <div id="orbit"></div>
@@ -1946,11 +1946,9 @@
 
     /* ---------------- blessings & countdown ---------------- */
     var SHORTS = [
-      '愿你被这个世界温柔以待',
-      '好事，正在悄悄派送中',
-      '天冷了，记得把自己裹暖和',
-      '愿你的眼睛里，一直有光',
-      '下一年的好运，先替你存好啦'
+      '愿你的冬天永远不缺暖阳',
+      '愿你的明天永远开开心心',
+      '愿你的未来所想之事皆顺意'
     ];
     var blessEl = document.getElementById('blessRotate');
     var blessIdx = 0;
@@ -2736,7 +2734,7 @@
           if (h1e) { var hr2 = h1e.getBoundingClientRect(), hcs2 = window.getComputedStyle(h1e);
             this._tc.h1 = { r: hr2, fs: parseFloat(hcs2.fontSize), ff: hcs2.fontFamily, fw: hcs2.fontWeight, ls: hcs2.letterSpacing, text: h1e.textContent }; }
           if (bme) { var br2 = bme.getBoundingClientRect(), bcs2 = window.getComputedStyle(bme);
-            this._tc.bm = { r: br2, fs: parseFloat(bcs2.fontSize), ff: bcs2.fontFamily, color: bcs2.color, text: bme.textContent }; }
+            this._tc.bm = { r: br2, fs: parseFloat(bcs2.fontSize), ff: bcs2.fontFamily, color: bcs2.color, text: bme.innerText || bme.textContent }; }
         }
         function pill(id, bg, border) {
           var c = self._tc[id];
@@ -2781,6 +2779,10 @@
           g.fillStyle = bmc.color;
           var maxW = br.width * sx, lineH = bfs * 1.7, txt = bmc.text, line = '', yy = br.top * sy;
           for (var i = 0; i < txt.length; i++) {
+            if (txt[i] === '\n') {
+              g.fillText(line, (br.left + br.width / 2) * sx, yy); yy += lineH; line = '';
+              continue;
+            }
             if (line && g.measureText(line + txt[i]).width > maxW) {
               g.fillText(line, (br.left + br.width / 2) * sx, yy); yy += lineH; line = '';
             }
