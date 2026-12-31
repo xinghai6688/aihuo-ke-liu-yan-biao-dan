@@ -333,7 +333,7 @@
     color:#ffefc8;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 16px rgba(255,190,90,.7);transition:opacity .7s}
   #bar{position:fixed;left:0;right:0;bottom:0;z-index:23;display:flex;justify-content:center;
     padding:0 10px calc(10px + var(--safe-b));pointer-events:none}
-  #dock{pointer-events:auto;display:flex;gap:2px;padding:7px;border-radius:26px;width:min(98vw,640px);
+  #dock{pointer-events:auto;display:flex;gap:2px;padding:7px;border-radius:26px;width:min(98vw,520px);
     background:linear-gradient(180deg,rgba(28,30,70,.88),rgba(9,11,36,.9));border:1px solid var(--stroke);
     box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,238,200,.35)}
   #dock button{flex:1 1 0;min-width:0;min-height:56px;border:none;background:transparent;border-radius:19px;
@@ -466,7 +466,6 @@
 </div>
 <nav id="bar" class="ui" aria-label="烟花控制"><div id="dock">
   <button id="fireBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="2.2"/></svg>放烟花</button>
-  <button id="shareBtn" type="button"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6 15.4 6.4M8.6 13.4l6.8 4.2"/></svg>分享</button>
   <button id="musicBtn" type="button"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span id="musicLab">音乐</span></button>
   <button id="recBtn" type="button"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5 21.5 7v10l-6-3.5"/></svg><span id="recLab">存视频</span></button>
   <button id="cinemaBtn" type="button"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>影院</button>
@@ -2354,15 +2353,7 @@ function showToast(html,ms){
   toastTimer=setTimeout(function(){toast.classList.remove('show');},ms||3600);
 }
 
-/* ---------- 分享：祝福已写好，分享键直接生成带小鱼祝福的链接 ----------
-   名字只编码进链接 #hash，不经任何服务器；导出成单文件或发布到国内链接后，
-   location.href 就是真实可分享地址。#n=小鱼 打开仍是完整小鱼版祝福。 */
-function escHtml(v){return String(v).replace(/[&<>"]/g,function(c){
-  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function buildShareUrl(name,wish){
-  var base=String(location.href).split('#')[0];
-  return base+'#n='+encodeURIComponent(name||'')+'&w='+encodeURIComponent(wish||'');
-}
+/* ---------- 祝福对象：默认小鱼版，链接带名字时以链接为准 ---------- */
 function applyGift(name,wish){
   giftCustom=!!((name&&name!=='小鱼')||wish); /* 小鱼版即默认完整祝福，不降级成自定义版 */
   gift=giftCustom?{name:name||'',wish:wish||''}:{name:'小鱼',wish:''};
@@ -2376,53 +2367,6 @@ applyGift(giftCustom?gift.name:'',giftCustom?gift.wish:'');
 window.addEventListener('hashchange',function(){
   var g=parseHash();applyGift(g.name,g.wish);
 });
-function generateLink(){ /* 分享固定带小鱼这份祝福 */
-  return {name:'小鱼',wish:'',url:buildShareUrl('小鱼','')};
-}
-function copyText(text){
-  if(navigator.clipboard&&navigator.clipboard.writeText)
-    return navigator.clipboard.writeText(text).then(function(){return true;},function(){return legacyCopy(text);});
-  return Promise.resolve(legacyCopy(text));
-}
-function legacyCopy(text){
-  try{
-    var ta=document.createElement('textarea');
-    ta.value=text;ta.setAttribute('readonly','');
-    ta.style.position='fixed';ta.style.opacity='0';
-    document.body.appendChild(ta);ta.focus();ta.select();
-    ta.setSelectionRange(0,text.length);
-    var ok=document.execCommand('copy');
-    document.body.removeChild(ta);
-    return !!ok;
-  }catch(e){return false;}
-}
-function copyShareLink(g){
-  return copyText(g.url).then(function(ok){
-    if(ok)showToast('带小鱼祝福的链接已复制<br>发给小鱼，打开就是她的烟花',4600);
-    else showToast('复制没成功，长按复制这条链接<br><span style="word-break:break-all;user-select:text;-webkit-user-select:text">'+escHtml(g.url)+'</span>',9000);
-    return ok;
-  });
-}
-function shareGift(g){
-  var title='奔赴2027 · 跨年烟花祝福';
-  var text='小鱼，给你放一场烟花。时间在倒数，我在你左右，暴富暴美，好运连连。新年快乐♡ 打开看看——';
-  if(navigator.share){
-    return navigator.share({title:title,text:text,url:g.url}).then(function(){
-      showToast('已打开系统分享<br>选小鱼发过去吧',3600);return true;
-    },function(err){
-      if(err&&err.name==='AbortError'){showToast('分享取消了<br>再点「分享」就能复制链接',3600);return false;}
-      return copyShareLink(g); /* 系统分享失败，退回复制链接 */
-    });
-  }
-  return copyShareLink(g); /* 无系统分享，直接复制并明确反馈 */
-}
-document.getElementById('shareBtn').addEventListener('click',function(){
-  startMusic();closeMusicPanel();
-  shareGift(generateLink());
-});
-/* 验收钩子：分享链路可亲点复核 */
-window.__share={buildShareUrl:buildShareUrl,generateLink:generateLink,
-  shareGift:shareGift,copyShareLink:copyShareLink,applyGift:applyGift};
 /* ---------- 存 15 秒视频（带音乐） ---------- */
 var recBtn=document.getElementById('recBtn'),recLab=document.getElementById('recLab'),recording=false;
 recBtn.addEventListener('click',function(){
@@ -2463,9 +2407,6 @@ recBtn.addEventListener('click',function(){
     if(left<=0){clearInterval(iv);try{rec.stop();}catch(e){}}
   },1000);
 });
-if(/MicroMessenger/i.test(navigator.userAgent)&&!giftCustom){
-  setTimeout(function(){showToast('在微信里打开啦<br>点「分享」，把这场烟花发给小鱼',4400);},3200);
-}
 /* 验收钩子：实测帧率与高潮触发 */
 window.__show={finale:finale,launch:launch,salvo:salvo,open:openEnvelope,catalog:CATALOG,types:TYPES,
   countdown:startCountdownShow,musicState:window.__popState,wish:showMainWish,
